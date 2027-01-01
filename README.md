@@ -3,7 +3,8 @@
 Telegram-бот и мини-аппка для чтения манги на русском, узбекском, английском и японском.
 
 - `docs/` готовая мини-аппка, её раздаёт GitHub Pages
-- `src/` исходники: `art.js` рисунок, `data.js` истории и тексты, `app.js` интерфейс
+- `docs/img/` кадры, обложки и постер (сделаны в Google Flow)
+- `src/` исходники: `data.js` истории и тексты, `app.js` интерфейс
 - `bot.py` бот, нужен только Python 3.9+
 - `assets/` аватар и обложки
 
@@ -16,6 +17,12 @@ curl -fsSL https://raw.githubusercontent.com/Filipppotor/mangoshka/main/install.
 ```
 
 Скрипт спросит токен (@BotFather, `/mybots`, бот, API Token) и поставит автозапуск.
+
+Эта же команда обновляет бота, токен второй раз не спрашивает.
+
+## Напоминания
+
+Раз в день в 19:00 по Ташкенту, шесть разных текстов с картинками по кругу. Час меняется строкой `REMIND_HOUR=20` в `/opt/mangoshka/.env`. Отписка: кнопка под сообщением или `/stop`.
 
 ## Добавить свою мангу
 
@@ -31,4 +38,4 @@ curl -fsSL https://raw.githubusercontent.com/Filipppotor/mangoshka/main/install.
 
 ## Сборка
 
-`npm i @fontsource/dela-gothic-one @fontsource-variable/golos-text @fontsource/balsamiq-sans lucide-static && python3 build.py`
+`npm i @fontsource-variable/oswald @fontsource-variable/golos-text lucide-static && pip install pillow && python3 build.py`

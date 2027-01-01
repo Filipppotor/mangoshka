@@ -1,66 +1,88 @@
-/* Text order everywhere: [ru, uz, en, ja].  b: [kind, x%, y%, width%, tail, text]  c=caption s=speech x=sfx */
+/* Порядок языков: [ru, uz, en, ja]. Кадр: [картинка, реплики, пропорция]. Реплика: [вид, место, текст].
+   Вид: s речь, t мысль, v голос, c рамка, x звук, e конец. Место: t/b верх/низ кадра + l/r */
 const LANGS = [['ru','Русский'],['uz','Özbekça'],['en','English'],['ja','日本語']];
 const LIB = [
-{ id:'tram', pal:'tram', g:['mystery','cozy'], cut:['t_arrive'],
-  tl:['Последний трамвай','Oxirgi tramvay','The Last Tram','最終電車'],
-  ds:['Каждую ночь в 03:03 по городу идёт трамвай №7. Кондуктор — кот, а пассажиры — вещи, которые кто-то потерял.','Har keça soat 03:03 da şahardan 7-tramvay ötadi. Konduktori — muşuk, yölovçilari esa — kimdir yöqotgan narsalar.','Every night at 03:03 tram No. 7 rolls through the city. Its conductor is a cat, and its passengers are things somebody lost.','毎晩3時3分、7番の電車が街を走る。車掌は猫。乗客は、誰かがなくした物たち。'],
+{ id:'glass', g:['action','fantasy'], ink:'#0B1626', hero:'glass',
+  tl:['Стеклянный клинок','Şişa tiğ','The Glass Blade','硝子の刃'],
+  ds:['Курьер Тимур везёт последний заказ на пустую крышу. Получатель заказа он сам, а в коробке лежит меч, который медленно превращает владельца в стекло.','Kuryer Temur oxirgi buyurtmani böm-böş tomga olib boradi. Qabul qiluvçi uning özi, qutida esa egasini asta-sekin şişaga aylantiradigan qiliç yotibdi.','Courier Timur takes his last order to an empty rooftop. The recipient is himself, and in the box lies a sword that slowly turns its owner to glass.','配達員ティムールの最後の荷物は、誰もいない屋上行き。受取人は自分自身。箱の中には、持ち主を少しずつガラスに変える剣が眠っていた。'],
   ch:[
-   {n:['Ваш билет?','Çiptangiz bormi?','Ticket, please','切符を拝見'],p:0,f:[
-    ['t_city',[['c',30,5,50,'',['03:03. Город спит.','03:03. Şahar uxlayapti.','03:03. The city is asleep.','3時3分。街は眠っている。']],['c',66,86,58,'',['Но один маршрут ещё работает.','Ammo bitta yönaliş hali işlayapti.','But one line is still running.','でも、一本だけまだ走っている。']]]],
-    ['t_arrive',[['x',30,9,60,'',['ДЗЫНЬ!','JING!','DING!','チン！']]]],
-    ['t_ticket',[['s',50,9,56,'b',['Доброй ночи. Ваш билет?','Xayrli tun. Çiptangiz bormi?','Good evening. Ticket, please?','こんばんは。切符を拝見します。']]]],
-    ['t_umb',[['s',50,4,72,'b',['У меня нет билета. Меня вчера забыли под дождём...','Çiptam yöq. Keça meni yomğirda unutib ketişdi...','I don’t have one. Someone forgot me in the rain...','切符はないんです。昨日、雨の中に忘れられて…']]]],
-    ['t_go',[['s',40,8,66,'b',['Тогда вам точно к нам. Мы возим потерянное.','Unda siz aynan biznikisiz. Biz yöqolganlarni taşiymiz.','Then you’re in the right place. We carry what’s been lost.','ではこちらへ。うちは「なくし物」を運ぶ電車です。']]]]]},
-   {n:['Дверь на холме','Tepalikdagi eşik','The Door on the Hill','丘の上の扉'],p:10,f:[
-    ['t_in',[['s',55,4,74,'b',['Я забыл, какую дверь открываю. Ключ без двери — просто железка.','Qaysi eşikni oçişimni unutdim. Eşiksiz kalit — şunçaki temir.','I forgot which door I open. A key with no door is just metal.','どの扉の鍵か忘れちゃった。扉のない鍵なんて、ただの鉄だよ。']],['c',50,84,76,'',['— Не волнуйтесь. Маршрут помнит.','— Xavotir olmang. Yöl eslaydi.','“Don’t worry. The route remembers.”','「ご心配なく。線路が覚えています」']]]],
-    ['t_sky',[['x',25,7,46,'',['ВЖУХ','VIJJ','WHOOSH','ビュン']],['s',66,80,56,'',['Держитесь за поручни!','Tutqiçlarni uşlang!','Hold on tight!','つり革におつかまりください！']]]],
-    ['t_door',[['s',33,18,56,'b',['Это она! Я её помню!','Bu öşa! Esladim!','That’s the one! I remember!','これだ！思い出した！']],['c',50,86,80,'',['Конечная. Ваша дверь ждала вас.','Oxirgi bekat. Eşigingiz sizni kutgan.','End of the line. Your door was waiting.','終点です。扉はずっと待っていましたよ。']]]]]},
-   {n:['Что потерял кот','Muşuk nimani yöqotgan','What the Cat Lost','猫のなくし物'],p:15,f:[
-    ['t_seat',[['s',64,5,62,'b',['А вы? Что потеряли вы?','Siz-çi? Siz nimani yöqotgansiz?','And you? What did you lose?','あなたは？何をなくしたんですか？']]]],
-    ['t_eyes',[['s',50,3,60,'b',['Дом.','Uyimni.','Home.','家です。']],['c',50,82,80,'',['Двадцать зим назад.','Yigirma qiş oldin.','Twenty winters ago.','二十年前の冬に。']]]],
-    ['t_window',[['c',40,3,72,'',['Трамвай остановился сам.','Tramvay özi töxtadi.','The tram stopped by itself.','電車がひとりでに止まった。']],['s',74,77,40,'t',['Мота?.. Это ты?','Mota?.. Bu senmi?','Mota?.. Is that you?','モタ？…あなたなの？']]]],
-    ['t_hug',[['s',50,4,70,'b',['Ты опоздал к ужину, глупый.','Keçki ovqatga keçikding, tentakçam.','You’re late for dinner, silly.','晩ごはんに遅刻よ、おばかさん。']],['c',50,90,50,'',['Конец','Tamom','The End','おわり']]]]]}]},
-{ id:'whale', pal:'whale', g:['fantasy','cozy'], cut:['w_talk'],
-  tl:['Кит над маяком','Mayoq ustidagi kit','The Whale Above the Lighthouse','灯台の上のクジラ'],
-  ds:['Корабли не приходят сто лет, но Ида каждый вечер зажигает маяк. Однажды на свет приплывает кто-то другой — по небу.','Yuz yildan beri kemalar kelmaydi, ammo Ida har oqşom mayoqni yoqadi. Bir kuni yoruğlikka boşqa kimdir keladi — osmondan.','No ship has come in a hundred years, yet Ida lights the lamp every evening. One night somebody else answers, and arrives by sky.','百年、船は来ない。それでもイーダは毎晩灯台をともす。ある夜、その光に誰かが応えた。空から。'],
+   {n:['Последний заказ','Oxirgi buyurtma','The Last Order','最後の配達'],p:0,f:[
+    ['g11a',[['c','tl',['Ташкент, 02:40. Последний заказ на сегодня.','Toşkent, 02:40. Bugungi oxirgi buyurtma.','Tashkent, 2:40 a.m. Last order of the night.','タシケント、深夜2時40分。今夜最後の配達。']]]],
+    ['g11b',[['s','br',['Крыша. Без имени получателя. Ну конечно.','Tom. Qabul qiluvçining ismi yöq. Albatta-da.','A rooftop. No recipient name. Of course.','屋上。受取人の名前なし。だと思ったよ。']]],1.25],
+    ['g11c',[['t','bl',['Коробка уже здесь?.. Тогда что везу я?','Quti allaqaçon şu yerdami?.. Unda men nima olib keldim?','The box is already here?.. Then what am I carrying?','箱がもうある？じゃあ、俺が運んできたのは？']]]],
+    ['g12a',[['x','tl',['КРРРАК','QARS','KRRRAK','バキィッ']],['s','bl',['Небо... треснуло?!','Osmon... yorildimi?!','The sky... cracked?!','空が…割れた？！']]]],
+    ['g12b',[]],
+    ['g12c',[['v','tr',['Получатель: Тимур. Распишись.','Qabul qiluvçi: Temur. Imzo qöy.','Recipient: Timur. Sign here.','受取人、ティムール。サインを。']]]]]},
+   {n:['Цена удара','Zarbaning narxi','The Price of a Strike','一撃の代償'],p:10,f:[
+    ['g21a',[['x','bl',['ДЗАНГ','JARANG','SHIIING','キィィン']]]],
+    ['g21b',[]],
+    ['g21c',[['s','br',['Рука... она стекленеет?!','Qolim... şişaga aylanyaptimi?!','My arm... it’s turning to glass?!','腕が…ガラスに？！']]]],
+    ['g22a',[['c','tl',['Ночная служба. Опоздали на минуту.','Tungi xizmat. Bir daqiqaga keçikişdi.','The Night Service. One minute too late.','夜間局。到着は、一分遅かった。']]]],
+    ['g22b',[['s','br',['Четыре года мы искали этот клинок. А он выбрал курьера.','Bu tiğni tört yil qidirdik. U esa kuryerni tanladi.','Four years we hunted for that blade. And it chose a courier.','四年探した剣が、選んだのは配達員とはね。']]],1.25],
+    ['g22c',[['s','bl',['Забирайте. Только распишитесь.','Olib keting. Faqat imzo qöying.','Take it. Just sign for it.','持ってってくれ。サインだけ頼む。']]]]]},
+   {n:['Зал прежних владельцев','Avvalgi egalar zali','Hall of Former Owners','歴代の持ち主'],p:15,f:[
+    ['g31a',[['c','tl',['Архив Ночной службы. Минус девятый этаж.','Tungi xizmat arxivi. Minus töqqizinçi qavat.','Night Service archive. Ninth floor below ground.','夜間局資料庫。地下九階。']]]],
+    ['g31b',[['s','tr',['Это что... статуи?','Bu nima... haykallarmi?','Are those... statues?','これ…像、だよな？']]],1.25],
+    ['g31c',[['s','br',['Это владельцы. Мой брат продержался год.','Bular egalari. Akam bir yil çidagan.','They’re the owners. My brother lasted a year.','持ち主たちよ。兄は一年もった。']]]],
+    ['g32a',[['x','tl',['ВУУУ','VUUU','WEEOO','ウゥゥゥ']],['s','br',['Двенадцать трещин сразу. Такого не было никогда.','Birdaniga ön ikkita yoriq. Bunaqasi hali bölmagan.','Twelve cracks at once. That has never happened.','亀裂が十二、同時に。こんなの初めて。']]]],
+    ['g32b',[['s','bl',['Сколько у меня времени?','Mençada qança vaqt bor?','How long have I got?','俺に残された時間は？']]]],
+    ['g32c',[['s','tl',['Месяц. Может, меньше.','Bir oy. Balki kamroq.','A month. Maybe less.','一か月。もっと短いかも。']],['s','br',['Значит, доставлю быстро.','Demak, tez yetkazaman.','Then I’ll deliver fast.','なら、急ぎで届けるさ。']],['e','b',['Продолжение следует','Davomi bor','To be continued','つづく']]]]]}]},
+{ id:'duke', g:['romance','fantasy'], ink:'#131A26', hero:'duke',
+  tl:['Контракт с зимним герцогом','Qiş gersogi bilan şartnoma','Contract with the Winter Duke','冬の公爵との契約'],
+  ds:['Аптекарша Элиана должна сорок тысяч. Герцог Севера гасит долг и просит взамен год быть его женой. И ни в коем случае не касаться его правой руки.','Dorişunos Eliananing qirq ming qarzi bor. Şimol gersogi qarzni tölaydi va evaziga bir yil xotini bölişni söraydi. Va öng qöliga aslo tegmaslikni.','Apothecary Eliana owes forty thousand. The Duke of the North clears the debt and asks for one year as his wife. And never to touch his right hand.','借金四万の薬師エリアナ。北の公爵は借金を肩代わりし、一年間の妻役を求めた。ただし、右手には決して触れないこと。'],
   ch:[
-   {n:['Не корабль','Kema emas','Not a Ship','船じゃない'],p:0,f:[
-    ['w_sea',[['c',36,4,62,'',['Корабли не приходят уже сто лет.','Yuz yildan beri kemalar kelmaydi.','No ship has come for a hundred years.','もう百年、船は来ていない。']]]],
-    ['w_clean',[['s',35,6,58,'b',['А лампу всё равно надо чистить.','Lampani esa baribir artiş kerak.','The lamp still needs cleaning, though.','それでもランプは磨かなきゃ。']]]],
-    ['w_shadow',[['x',50,74,80,'',['У-У-У-У','U-U-U-U','OOOOOM','ウォォォン']]]],
-    ['w_look',[['s',50,5,58,'b',['Это... не корабль.','Bu... kema emas.','That’s... not a ship.','あれは…船じゃない。']]]]]},
-   {n:['Песня света','Yoruğlik qöşiği','Song of Light','光の歌'],p:10,f:[
-    ['w_eye',[['s',50,81,62,'t',['Это ты нас звала?','Bizni sen çaqirdingmi?','Was it you who called us?','呼んだのは、君かい？']]]],
-    ['w_talk',[['s',34,4,60,'b',['Я... просто включала свет.','Men... şunçaki çiroqni yoqardim.','I was... just turning on the light.','わたし…明かりをつけてただけ。']],['s',68,66,58,'t',['Сто лет подряд. Мы решили, что это песня.','Yuz yil ketma-ket. Biz buni qöşiq deb öyladik.','For a hundred years. We thought it was a song.','百年もね。だから、歌だと思ったんだ。']]]],
-    ['w_sing',[['c',50,84,84,'',['С той ночи ей подпевали.','Öşa keçadan beri unga jör böluvçilar bor.','From that night on, someone sang along.','その夜から、一緒に歌う声ができた。']]]]]},
-   {n:['Когда гаснет лампа','Lampa öçganda','When the Lamp Goes Out','灯りが消えた夜'],p:15,f:[
-    ['w_dark',[['x',28,12,44,'',['ПУФ','PUF','PFFT','フッ']],['c',62,84,64,'',['Лампе было сто лет.','Lampa yuz yoşda edi.','The lamp was a hundred years old.','ランプは百歳だった。']]]],
-    ['w_cry',[['s',50,4,72,'b',['Теперь вы меня не найдёте...','Endi meni topa olmaysizlar...','Now you’ll never find me...','もう、見つけてもらえない…']]]],
-    ['w_star',[['s',66,3,58,'b',['Держи. Эта не гаснет.','Ma, ol. Bu öçmaydi.','Here. This one doesn’t go out.','ほら。これは消えないよ。']],['s',72,78,48,'',['Это же... звезда!','Axir bu... yulduz-ku!','But that’s... a star!','これって…星！？']]]],
-    ['w_end',[['c',50,88,84,'',['А корабли? Корабли теперь тоже приходят.','Kemalar-çi? Endi kemalar ham keladi.','And the ships? They come now, too.','船？ええ、いまは船も来るよ。']]]]]}]},
-{ id:'robot', pal:'robot', g:['scifi','drama'], cut:['r_dawn'],
-  tl:['Один процент','Bir foiz','One Percent','１パーセント'],
-  ds:['Робот Гайка 4812 дней считает мусор. Жизни вокруг — ноль процентов. Сегодня счётчик показал один.','Robot Gayka 4812 kundan beri çiqindi sanaydi. Atrofda hayot — nol foiz. Bugun hisoblagiç birni körsatdi.','Bolt the robot has been counting scrap for 4,812 days. Life around: zero percent. Today the counter said one.','ロボットのガイカは4812日間、ゴミを数えてきた。生命反応、0％。今日、その数字が1になった。'],
+   {n:['Сорок тысяч','Qirq ming','Forty Thousand','四万の借金'],p:0,f:[
+    ['d11a',[['c','tl',['Отец оставил мне аптеку. И сорок тысяч долга.','Otam menga dorixona qoldirdi. Va qirq ming qarz.','My father left me a shop. And a debt of forty thousand.','父が遺したのは、薬屋と四万の借金。']]]],
+    ['d11b',[['s','br',['Герцог Севера выкупил мой долг?..','Şimol gersogi qarzimni sotib olibdimi?..','The Duke of the North bought my debt?..','北の公爵が、私の借金を買い取った？']]]],
+    ['d11c',[['s','bl',['Карета подана, госпожа. Его светлость не любит ждать.','Karetangiz tayyor, xonim. Janobi oliylari kutişni yoqtirmaydilar.','Your carriage, my lady. His Grace dislikes waiting.','お迎えです、お嬢様。閣下はお待ちになるのがお嫌いで。']]]],
+    ['d12a',[['s','tr',['Год в роли моей жены. И долга нет.','Bir yil xotinim rolida. Va qarz yöq.','One year as my wife. And the debt is gone.','一年、妻を演じろ。それで借金は消える。']]]],
+    ['d12b',[]],
+    ['d12c',[['s','tl',['А что случилось с предыдущей?','Avvalgisiga nima bölgan?','And what happened to the last one?','前の方は、どうなったの？']],['s','br',['Она тоже не стала читать седьмой пункт.','U ham yettinçi bandni öqimagan edi.','She didn’t read clause seven either.','彼女も、第七条を読まなかった。']]]]]},
+   {n:['Правая перчатка','Öng qölqop','The Right Glove','右の手袋'],p:10,f:[
+    ['d21a',[['s','tl',['Улыбайтесь. И не касайтесь правой руки.','Jilmaying. Va öng qölimga tegmang.','Smile. And do not touch my right hand.','笑って。右手には触れるな。']]]],
+    ['d21b',[['s','bl',['Аптекарша? В платье герцогини?','Dorişunosmi? Gersoginya liboside-ya?','An apothecary? In a duchess’s gown?','薬屋の娘が、公爵夫人のドレスを？']]]],
+    ['d21c',[['t','tr',['Холод... сквозь перчатку?','Sovuq... qölqop orqalimi?','Cold... through the glove?','冷たい…手袋ごしなのに？']]]],
+    ['d22a',[['s','tr',['Уходите. Сейчас же.','Keting. Hoziroq.','Leave. Now.','行け。今すぐ。']]]],
+    ['d22b',[['s','bl',['Я аптекарь, ваша светлость. Терпите.','Men dorişunosman, janobi oliylari. Çidang.','I’m an apothecary, Your Grace. Hold still.','私は薬師です、閣下。我慢して。']]]],
+    ['d22c',[['s','br',['Тепло... Десять лет я не чувствовал тепла.','Iliq... Ön yildan beri iliqlikni his qilmaganman.','Warm... I haven’t felt warmth in ten years.','温かい…十年ぶりだ。']]]]]},
+   {n:['Пункт седьмой','Yettinçi band','Clause Seven','第七条'],p:15,f:[
+    ['d31a',[['c','tl',['Полночь. Контракт она дочитала только сейчас.','Yarim tun. Şartnomani u endigina oxirigaça öqidi.','Midnight. Only now did she read the contract to the end.','真夜中。契約書を、ようやく最後まで読んだ。']]]],
+    ['d31b',[['v','br',['Пункт 7. Кто согреет герцога, примет его холод.','7-band. Gersogni isitgan uning sovuğini oladi.','Clause 7. Whoever warms the Duke takes his cold.','第七条。公爵を温めた者は、その冷気を引き受ける。']]]],
+    ['d31c',[['t','tl',['Он знал. С самого начала.','U bilgan. Boşidanoq.','He knew. From the start.','彼は知っていた。最初から。']]],1.25],
+    ['d32a',[['s','tl',['Вы знали!','Siz bilgansiz!','You knew!','知ってたのね！']],['s','br',['Знал. Поэтому договора больше нет.','Bilardim. Şuning uçun endi şartnoma yöq.','I did. That’s why there is no contract anymore.','ああ。だから、契約は終わりだ。']]]],
+    ['d32b',[['x','bl',['ТРРРЫСЬ','TIRRR','RRRIP','ビリッ']]]],
+    ['d32c',[['s','tl',['Поздно, муж мой. Теперь лечиться будем вдвоём.','Keç qoldingiz, erim. Endi birga davolanamiz.','Too late, husband. Now we get cured together.','手遅れよ、旦那様。治すなら、二人で。']],['e','b',['Продолжение следует','Davomi bor','To be continued','つづく']]],1.25]]}]},
+{ id:'ash', g:['action','drama'], ink:'#1C100D', hero:'ash',
+  tl:['Пепел тысячи мечей','Ming qiliç kuli','Ashes of a Thousand Swords','千剣の灰'],
+  ds:['Школа Тысячи Мечей сгорела за одну ночь. Выжил Линь Шо, худший её ученик. Десять лет он хоронит чужие мечи и ни разу не вынул свой.','Ming Qiliç maktabi bir keçada yonib ketdi. Uning eng yomon şogirdi Lin Şo tirik qoldi. Ön yildan beri u birovlarning qiliçlarini kömadi, özinikini esa biror marta suğurmagan.','The School of a Thousand Swords burned in one night. Lin Sho, its worst student, survived. For ten years he has buried other people’s swords and never once drawn his own.','千剣門は一夜で燃え落ちた。生き残ったのは、一番の落ちこぼれ、リン・ショウ。十年間、他人の剣を弔い続け、自分の剣は一度も抜いていない。'],
   ch:[
-   {n:['Ошибка в расчётах','Hisobdagi xato','Calculation Error','計算エラー'],p:0,f:[
-    ['r_scrap',[['c',34,4,56,'',['День 4812. Мусор: 100%. Жизнь: 0%.','4812-kun. Çiqindi: 100%. Hayot: 0%.','Day 4812. Scrap: 100%. Life: 0%.','4812日目。ゴミ100％。生命0％。']]]],
-    ['r_find',[['s',36,4,62,'b',['Ошибка. Жизнь: 1%?!','Xato. Hayot: 1%?!','Error. Life: 1%?!','エラー。生命…1％？！']]]],
-    ['r_hi',[['s',50,4,66,'b',['Привет, Один Процент.','Salom, Bir Foiz.','Hello, One Percent.','こんにちは、１パーセント。']]]]]},
-   {n:['Буря','Böron','The Storm','嵐'],p:10,f:[
-    ['r_storm',[['x',30,36,56,'',['БА-БАХ!','GUM-BUR!','KA-BOOM!','ドカーン！']]]],
-    ['r_shield',[['s',50,3,80,'b',['Корпус: 92% ржавчины. Ему хватит.','Korpus: 92% zang. Unga yetadi.','Hull: 92% rust. Enough for one flower.','装甲、92％サビ。花一輪なら守れる。']]]],
-    ['r_dawn',[['s',40,6,68,'b',['Буря: 0%. Мы: 2 из 2.','Böron: 0%. Biz: 2 tadan 2 ta.','Storm: 0%. Us: 2 out of 2.','嵐、0％。ぼくら、2分の2。']]]]]},
-   {n:['Сто','Yuz','A Hundred','100'],p:15,f:[
-    ['r_white',[['s',38,5,68,'b',['Ты стал белым. Это поломка?','Oqarib qolding. Bu nosozlikmi?','You turned white. Is that a malfunction?','白くなったね。故障かい？']]]],
-    ['r_fly',[['s',36,24,58,'b',['Нет! Вернись!','Yöq! Qayt!','No! Come back!','だめだ！戻ってきて！']]]],
-    ['r_wait',[['c',34,4,58,'',['День 5177. Жду.','5177-kun. Kutyapman.','Day 5177. Waiting.','5177日目。待機中。']]]],
-    ['r_field',[['c',50,3,76,'',['День 5178. Жизнь: 100%.','5178-kun. Hayot: 100%.','Day 5178. Life: 100%.','5178日目。生命、100％。']]]]]}]},
+   {n:['Худший ученик','Eng yomon şogird','The Worst Student','落ちこぼれ'],p:0,f:[
+    ['a11a',[['c','tl',['Здесь стояла школа Тысячи Мечей.','Bu yerda Ming Qiliç maktabi bor edi.','Here stood the School of a Thousand Swords.','ここに、千剣門があった。']]]],
+    ['a11b',[['t','br',['Девятьсот девяносто восьмой. Спи спокойно.','Töqqiz yuz töqson sakkizinçi. Tinç uxla.','Nine hundred ninety-eight. Rest easy.','九百九十八本目。安らかに。']]]],
+    ['a11c',[]],
+    ['a12a',[['x','tl',['ХА-ХА-ХА','XA-XA-XA','HA HA HA','ガハハハ']]]],
+    ['a12b',[['s','bl',['Эй, бродяга! Меч на стол!','Hey, daydi! Qiliçni stolga qöy!','Hey, tramp! Sword on the table!','おい、流れ者！その剣を置いてけ！']]]],
+    ['a12c',[['s','br',['Он не мой. Я его только несу.','U meniki emas. Men uni faqat olib yuribman.','It isn’t mine. I only carry it.','俺のじゃない。運んでいるだけだ。']]],1.25]]},
+   {n:['Один вдох','Bir nafas','One Breath','一息'],p:10,f:[
+    ['a21a',[['s','tr',['Тогда сниму с мёртвого!','Unda öligingdan olaman!','Then I’ll take it off your corpse!','なら、死体から剥いでやる！']]]],
+    ['a21b',[['c','bl',['Вдох.','Nafas.','Breathe in.','吸って。']]]],
+    ['a21c',[['x','br',['ВЖИХ','VIJJ','SHING','シュンッ']]]],
+    ['a22a',[['c','tl',['Выдох.','Nafas çiqariş.','Breathe out.','吐く。']]]],
+    ['a22b',[['v','br',['Он... даже не вынул меч...','U... qiliçini hatto suğurmadi...','He... didn’t even draw his sword...','剣を…抜いてすら、いない…']]],1.25],
+    ['a22c',[['s','tl',['Этот приём! Но их школа сгорела!','Bu usul! Axir ularning maktabi yonib ketgan-ku!','That technique! But their school burned down!','その技は！あの門は燃えたはずじゃ！']]]]]},
+   {n:['Та, что зажгла огонь','Olovni yoqqan ayol','She Who Lit the Fire','火を放った女'],p:15,f:[
+    ['a31a',[['s','tr',['Хватит хоронить мечи, Линь Шо.','Qiliçlarni kömişni bas qil, Lin Şo.','Enough burying swords, Lin Sho.','剣の弔いはもうやめな、リン・ショウ。']]]],
+    ['a31b',[['s','bl',['Ту ночь устроила я. Ты ведь догадался?','Öşa keçani men uyuştirganman. Tuşungandirsan?','That night was my doing. You guessed, didn’t you?','あの夜の火は、私よ。気づいてたんでしょ？']]],1.25],
+    ['a31c',[['s','br',['В первый же день, сестра.','Birinçi kuniyoq, opa.','On the very first day, sister.','最初の日からな、姉弟子。']]]],
+    ['a32a',[['s','tl',['Тогда почему не искал меня?','Unda nega meni qidirmading?','Then why didn’t you look for me?','なら、なぜ追ってこなかった？']]]],
+    ['a32b',[['s','br',['Ждал, пока меч останется один. Девятьсот девяносто девятый твой.','Bitta qiliç qolişini kutdim. Töqqiz yuz töqson töqqizinçisi seniki.','I was waiting until one was left. Nine hundred ninety-nine is yours.','最後の一本になるのを待ってた。九百九十九本目は、お前のだ。']]]],
+    ['a32c',[['x','tl',['ДЗЫНЬ','JARANG','CLANG','ガキィン']],['e','b',['Продолжение следует','Davomi bor','To be continued','つづく']]]]]}]},
 ];
-const GEN = { mystery:['Мистика','Mistika','Mystery','ミステリー'], cozy:['Уютное','Samimiy','Cozy','ほっこり'], fantasy:['Фэнтези','Fentezi','Fantasy','ファンタジー'], scifi:['Фантастика','Fantastika','Sci-fi','SF'], drama:['Драма','Drama','Drama','ドラマ'] };
+const GEN = { action:['Экшен','Ekşen','Action','アクション'], fantasy:['Фэнтези','Fentezi','Fantasy','ファンタジー'], romance:['Романтика','Romantika','Romance','恋愛'], drama:['Драма','Drama','Drama','ドラマ'] };
 const TX = {
  pick:['На каком языке читаем?','Qaysi tilda öqiymiz?','Which language do you read in?','何語で読む？'],
  pick2:['Реплики в манге сразу будут на нём. Поменять можно даже посреди главы.','Mangadagi gaplar darhol şu tilda çiqadi. Bob ortasida ham almaştirsa böladi.','The speech bubbles switch to it. You can change it mid-chapter.','ふきだしがその言語になります。途中でも変えられます。'],
- hello:['Привет! Я Мангошка','Salom! Men Mangoşkaman','Hi! I’m Mangoshka','やあ！マンゴーシュカだよ'],
+ hello:['Я Мангошка. Выбирай язык','Men Mangoşkaman. Tilni tanla','I’m Mangoshka. Pick a language','マンゴーシュカよ。言語を選んで'],
  go:['Начать читать','Öqişni boşlaş','Start reading','読みはじめる'],
  home:['Главная','Boş sahifa','Home','ホーム'], search:['Поиск','Qidiruv','Search','さがす'], shelf:['Полка','Tokça','Shelf','本棚'], me:['Профиль','Profil','Profile','マイページ'],
  cont:['Продолжить','Davom etiş','Continue','つづきを読む'], read:['Читать','Öqiş','Read','読む'], again:['Читать заново','Qayta öqiş','Read again','もう一度読む'],

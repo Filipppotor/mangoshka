@@ -7,8 +7,8 @@ const has = v => tg && tg.isVersionAtLeast && tg.isVersionAtLeast(v);
 const buzz = k => { try { if (has('6.1')) k=='ok' ? tg.HapticFeedback.notificationOccurred('success') : k=='no' ? tg.HapticFeedback.notificationOccurred('error') : k=='sel' ? tg.HapticFeedback.selectionChanged() : tg.HapticFeedback.impactOccurred('light'); } catch(e){} };
 
 /* ---------- state: localStorage + Telegram CloudStorage ---------- */
-const KEY = 'mangoshka1';
-let st = { ui:null, rl:null, save:[], own:{}, pos:{}, done:{}, spent:0, top:0, refs:0, last:null, theme:'auto', mode:'strip', ts:1, bg:0, bri:100, spd:2, t:0 };
+const KEY = 'mangoshka2';
+let st = { ui:null, rl:null, save:[], own:{}, pos:{}, done:{}, spent:0, top:0, refs:0, last:null, theme:'dark', mode:'strip', ts:1, bg:2, bri:100, spd:2, t:0 };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 let ct; const keep = () => { st.t = Date.now(); const j = JSON.stringify(st); try { localStorage.setItem(KEY, j); } catch(e){} clearTimeout(ct); ct = setTimeout(() => { try { if (inTg && has('6.9') && j.length < 4000) tg.CloudStorage.setItem(KEY, j); } catch(e){} }, 700); };
 const cloud0 = () => new Promise(ok => { if (!(inTg && has('6.9'))) return ok(); const z = setTimeout(ok, 1200); try { tg.CloudStorage.getItem(KEY, (e,v) => { clearTimeout(z); try { const o = JSON.parse(v||'null'); if (o && o.t > st.t) Object.assign(st, o); } catch(x){} ok(); }); } catch(e){ ok(); } });
@@ -22,9 +22,9 @@ const _ = k => tr(TX[k], st.ui), T = v => tr(v, st.rl);
 const chName = i => st.ui=='ja' ? `第${i+1}話` : st.ui=='uz' ? `${i+1}-bob` : `${_('ch')} ${i+1}`;
 const STAR = '<svg class="sta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.4 7 .9-5.1 4.8 1.3 7L12 17.5l-6.2 3.4 1.3-7L2 9.1l7-.9Z" fill="#FFB800" stroke="#E08A00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
-const mm = o => mascotSvg(o).replace('<svg','<svg class="mm"');
-const cov = t => t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : cover(t.pal);
-const thumb = (t,c) => c.f ? scene(c.f[0][0], PAL[t.pal]) : `<img src="${esc((T(c.pages)||[])[0]||'')}" alt="" loading="lazy">`;
+const pic = (n,c='',x='') => `<img class="${c}" src="img/${n}.webp" alt="" ${x}>`, mm = () => pic('avatar','mm');
+const cov = t => t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : pic(t.id,'','loading="lazy"');
+const thumb = (t,c) => c.f ? pic(c.f[0][0],'','loading="lazy"') : `<img src="${esc((T(c.pages)||[])[0]||'')}" alt="" loading="lazy">`;
 const by = id => LIB.find(t => t.id==id), key = (t,i) => t.id+'.'+i;
 const open = (t,i) => !t.ch[i].p || st.own[key(t,i)];
 const pct = t => t.ch.reduce((a,c,i) => a + (st.done[key(t,i)] ? 1 : (st.pos[key(t,i)]||0)), 0) / t.ch.length;
@@ -32,7 +32,7 @@ const nextCh = t => { if (st.last && st.last[0]==t.id && !st.done[key(t,st.last[
 const genres = t => t.g.map(g => GEN[g] ? _g(g) : g).join(', '), _g = g => tr(GEN[g], st.ui);
 
 /* ---------- theme, toast, sheets ---------- */
-const theme = () => { const d = st.theme=='dark' || (st.theme=='auto' && (inTg ? tg.colorScheme=='dark' : matchMedia('(prefers-color-scheme:dark)').matches)); document.documentElement.classList.toggle('dk', d); const c = d?'#111713':'#F4F7F1'; try { if (has('6.1')) { tg.setHeaderColor(c); tg.setBackgroundColor(c); } if (has('7.10')) tg.setBottomBarColor(d?'#1B231E':'#FFFFFF'); } catch(e){} };
+const theme = () => { const d = st.theme=='dark' || (st.theme=='auto' && (inTg ? tg.colorScheme=='dark' : matchMedia('(prefers-color-scheme:dark)').matches)); document.documentElement.classList.toggle('dk', d); const c = d?'#0E0F12':'#F3F3F5'; try { if (has('6.1')) { tg.setHeaderColor(c); tg.setBackgroundColor(c); } if (has('7.10')) tg.setBottomBarColor(d?'#17191E':'#FFFFFF'); } catch(e){} };
 let tt; const toast = s => { const e = $('.toast'); e.textContent = s; e.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => e.classList.remove('on'), 1900); };
 const sheet = h => { $('.sh').innerHTML = h; $('.sh').scrollTop = 0; $('.sh').classList.add('on'); $('.sc').classList.add('on'); bb(); };
 const shut = () => { $('.sh').classList.remove('on'); $('.sc').classList.remove('on'); bb(); };
@@ -54,14 +54,14 @@ function draw(quiet) {
   $('.tabs').innerHTML = [['home','house'],['search','search'],['shelf','library'],['me','user']].map(([k,i]) => `<button data-a="tab" data-v="${k}" class="press ${k==v?'on':''}" ${k==v?'aria-current="page"':''}>${ic(i)}${_(k)}</button>`).join('');
   if (v=='read') enter(a,b); bb();
 }
-const topbar = () => `<div class="top"><div class="logo">${mascotSvg()}<span>${({ru:'Мангошка',uz:'Mangoşka'})[st.ui]||'Mangoshka'}</span></div><button class="chip press" data-a="langs" aria-label="${_('inLang')}">${ic('languages')}${st.rl.toUpperCase()}</button><button class="chip press" data-a="topup" aria-label="${_('bal')}">${STAR}${bal()}</button></div>`;
+const topbar = () => `<div class="top"><div class="logo">${mm()}<span>${({ru:'Мангошка',uz:'Mangoşka'})[st.ui]||'Mangoshka'}</span></div><button class="chip press" data-a="langs" aria-label="${_('inLang')}">${ic('languages')}${st.rl.toUpperCase()}</button><button class="chip press" data-a="topup" aria-label="${_('bal')}">${STAR}${bal()}</button></div>`;
 const item = t => { const p = pct(t); return `<button class="li press" data-a="title" data-v="${t.id}"><span class="cv">${cov(t)}</span><span class="g"><h3>${esc(T(t.tl))}</h3><div class="m">${esc(genres(t))}<br>${_('chs')}: ${t.ch.length}</div>${p?`<div class="bar"><i style="width:${p*100}%"></i></div>`:''}</span>${ic('chevron-right')}</button>`; };
-const inviteCard = () => `<button class="inv press" data-a="invite">${mm({wink:1,book:0})}<span><h3>${_('inv')}</h3><p>${_('inv2')}</p></span></button>`;
+const inviteCard = () => `<button class="inv press" data-a="invite">${mm()}<span><h3>${_('inv')}</h3><p>${_('inv2')}</p></span></button>`;
 
 const V = {
   home() {
     const l = st.last && by(st.last[0]), day = Math.floor(Date.now()/864e5), t = l && pct(l)<1 ? l : LIB.find((x,i) => i==day%3 && pct(x)<1) || LIB.find(x => pct(x)<1) || LIB[day%3], i = nextCh(t), on = l===t && pct(t)>0;
-    return `<section class="v">${topbar()}<div class="hero" style="--hc:${t.pal?PAL[t.pal].ink:'#17211B'}">${t.cut?scene(t.cut[0],PAL[t.pal]):cov(t)}<div style="height:${on?150:172}px"></div><div class="hb"><h1>${esc(T(t.tl))}</h1>${on?`<p>${chName(i)}. ${esc(T(t.ch[i].n))}</p><div class="bar"><i style="width:${Math.max(4,pct(t)*100)}%"></i></div>`:`<p>${esc(T(t.ds))}</p>`}<div style="display:flex;gap:8px"><button class="btn press" data-a="read" data-v="${t.id}" data-i="${i}">${ic('book-open')}${on?_('cont'):_('read')}</button><button class="ib press" style="width:52px;height:52px;background:#ffffff26" data-a="title" data-v="${t.id}" aria-label="${_('chs')}">${ic('list')}</button></div></div></div>
+    return `<section class="v">${topbar()}<div class="hero" style="--hc:${t.ink||'#0E0F12'}">${cov(t).replace('loading="lazy"','')}<div class="hb"><div class="gn">${esc(genres(t))}</div><h1>${esc(T(t.tl))}</h1>${on?`<p>${chName(i)}. ${esc(T(t.ch[i].n))}</p><div class="bar"><i style="width:${Math.max(4,pct(t)*100)}%"></i></div>`:`<p>${esc(T(t.ds))}</p>`}<div style="display:flex;gap:8px"><button class="btn press" data-a="read" data-v="${t.id}" data-i="${i}">${ic('book-open')}${on?_('cont'):_('read')}</button><button class="ib press" style="width:52px;height:52px;background:#ffffff26" data-a="title" data-v="${t.id}" aria-label="${_('chs')}">${ic('list')}</button></div></div></div>
     <h2>${_('fresh')}</h2><div>${LIB.map(item).join('')}</div>${inviteCard()}</section>`;
   },
   search() {
@@ -73,7 +73,7 @@ const V = {
     return `<section class="v"><h1>${_('shelf')}</h1>${s.length ? `<div class="gr">${s.map(t => `<button class="press" data-a="title" data-v="${t.id}"><span class="cv" style="display:block">${cov(t)}</span><h3>${esc(T(t.tl))}</h3><div class="m">${Math.round(pct(t)*100)}% ${_('prog')}</div></button>`).join('')}</div>` : `<div class="emp">${mm()}<h2>${_('empty')}</h2><p>${_('empty2')}</p><button class="btn press" data-a="tab" data-v="search">${_('find')}</button></div>`}</section>`;
   },
   me() {
-    return `<section class="v"><div class="pf"><div class="av">${mascotSvg({book:0})}</div><h1>${esc(user.first_name || _('guest'))}</h1></div>
+    return `<section class="v"><div class="pf"><div class="av">${mm()}</div><h1>${esc(user.first_name || _('guest'))}</h1></div>
     <div class="wal"><div><div class="n">${STAR}${bal()}</div><div class="m">${_('bal')}</div></div><button class="btn w press" data-a="topup">${_('topup')}</button></div><p class="nt" style="margin-top:10px">${_('demo')}</p>
     ${inviteCard()}<div style="margin-top:16px"><div class="opt">${ic('user-plus')}${_('friends')}<span class="r">${st.refs}</span></div><div class="opt">${ic('book-open')}${_('nch')}<span class="r">${Object.keys(st.done).length}</span></div><button class="opt" data-a="langs">${ic('languages')}${_('inLang')}<span class="r">${LANGS[li(st.rl)][1]}${ic('chevron-right')}</span></button></div>
     <div class="lab">${_('uiL')}</div><div class="seg">${LANGS.map(l => `<button data-a="ui" data-v="${l[0]}" class="${l[0]==st.ui?'on':''}">${l[1]}</button>`).join('')}</div>
@@ -88,8 +88,8 @@ const V = {
     <div class="sticky"><button class="btn press" data-a="read" data-v="${id}" data-i="${i}">${p>=1?_('again'):`${p?_('cont'):_('read')}. ${chName(i)}`}${open(t,i)?'':` <span>${c.p}${STAR}</span>`}</button></div>`;
   },
   read(id,i) {
-    const t = by(id), c = t.ch[i], B = [['#FFFFFF','#17211B'],['#F0E4CB','#2B2114'],['#0C100E','#F1F5EE']][st.bg];
-    const ps = c.f ? c.f.map(([s,b]) => `<div class="pn" style="--ar:${400/S[s][0]}">${scene(s,PAL[t.pal])}${b.map(bub).join('')}</div>`) : (T(c.pages)||[]).map(u => `<div class="pn" style="--ar:.7"><img src="${esc(u)}" alt="" loading="lazy"></div>`);
+    const t = by(id), c = t.ch[i], B = [['#FFFFFF','#17211B'],['#F0E4CB','#2B2114'],['#000000','#F2F2F4']][st.bg];
+    const ps = c.f ? c.f.map(panel) : (T(c.pages)||[]).map(u => `<div class="pn" style="--ar:.7"><img src="${esc(u)}" alt="" loading="lazy"></div>`);
     const nx = t.ch[i+1], ot = LIB[(LIB.indexOf(t)+1)%LIB.length];
     const end = `<div class="end">${nx?`<h2>${chName(i+1)}. ${esc(T(nx.n))}</h2><button class="btn press" data-a="read" data-v="${id}" data-i="${i+1}">${_('next')}${open(t,i+1)?'':` <span>${nx.p}${STAR}</span>`}</button>`:`<h2>${_('fin')}</h2><button class="btn press" data-a="swap" data-v="${ot.id}">${_('more')}: ${esc(T(ot.tl))}</button>`}<button class="btn g press" data-a="share" data-v="${id}">${ic('share-2')}${_('share')}</button><button class="btn g press" data-a="back">${_('toT')}</button></div>`;
     const pg = st.mode=='pages', w = h => pg ? `<div class="pw">${h}</div>` : h;
@@ -98,16 +98,16 @@ const V = {
     <div class="rf"><button class="ib press" data-a="read" data-v="${id}" data-i="${i-1}" ${i?'':'disabled'} aria-label="${chName(i-1)}">${ic('chevron-left')}</button><input id="sk" type="range" min="0" max="1000" value="0" aria-label="${_('prog')}">${pg?'':`<button class="ib press" data-a="auto" aria-label="${_('spd')}">${ic('play')}</button>`}<button class="ib press" data-a="read" data-v="${id}" data-i="${i+1}" ${nx?'':'disabled'} aria-label="${_('next')}">${ic('chevron-right')}</button></div></div>`;
   },
 };
-const bub = ([k,x,y,w,tail,t]) => `<div class="bb b${k}" lang="${st.rl}" data-x="${x}" style="left:${x}%;top:${y}%;max-width:${w}%">${esc(T(t))}${tail?`<i class="${tail}"></i>`:''}</div>`;
-const fit = () => $$('.pn').forEach(p => { const W = p.clientWidth, H = p.clientHeight; $$('.bb',p).forEach(b => { b.style.left = b.dataset.x+'%'; const w = b.offsetWidth, x = b.dataset.x/100*W, m = W*.025, n = Math.min(W-m-w/2, Math.max(m+w/2, x)); b.style.left = n+'px'; const o = b.offsetTop + b.offsetHeight + m - H; if (o>0) b.style.top = (b.offsetTop-o)+'px'; const i = $('i',b); if (i) i.style.left = Math.min(80, Math.max(20, 50+(x-n)/w*100))+'%'; }); });
-const results = () => { const s = q.trim().toLowerCase(), r = LIB.filter(t => (!gf || t.g.includes(gf)) && (!s || [...Object.values(t.tl), ...t.g.flatMap(g => GEN[g]||[g])].join(' ').toLowerCase().includes(s))); return r.length ? r.map(item).join('') : `<div class="emp">${mm({book:0})}<h2>${_('none')}</h2><p>${_('none2')}</p><button class="btn press" data-a="genre" data-v="" data-i="1">${_('reset')}</button></div>`; };
+const bub = ([k,p,t]) => `<div class="bb b${k} ${p}" lang="${st.rl}">${esc(T(t))}</div>`;
+const panel = ([n,b,ar],i) => { const d = DIM[n] || [16,9], f = (e,x) => b.filter(z => (z[0]=='x')==x && (x || z[1][0]==e)).map(bub).join(''); return `<div class="pn"><div class="tt">${f('t',false)}</div><div class="im" style="aspect-ratio:${ar||d[0]/d[1]}">${pic(n,'',i>3?'decoding="async"':'')}${f('',true)}</div><div class="tb2">${f('b',false)}</div></div>`; };
+const results = () => { const s = q.trim().toLowerCase(), r = LIB.filter(t => (!gf || t.g.includes(gf)) && (!s || [...Object.values(t.tl), ...t.g.flatMap(g => GEN[g]||[g])].join(' ').toLowerCase().includes(s))); return r.length ? r.map(item).join('') : `<div class="emp">${mm()}<h2>${_('none')}</h2><p>${_('none2')}</p><button class="btn press" data-a="genre" data-v="" data-i="1">${_('reset')}</button></div>`; };
 
 /* ---------- reader ---------- */
 let raf = 0, auto = 0, lock = null;
 const rs = () => $('.rs'), frac = () => { const e = rs(); if (!e) return 0; if (st.mode=='pages') return e.scrollLeft/Math.max(1, e.scrollWidth-e.clientWidth); const n = $('.end',e).offsetHeight; return Math.min(1, e.scrollTop/Math.max(1, e.scrollHeight-e.clientHeight-n*.55)); };
 const seek = f => { const e = rs(); if (st.mode=='pages') { const n = e.scrollWidth-e.clientWidth, k = e.children.length-1; e.scrollLeft = Math.round(f*k)/k*n; } else e.scrollTop = f*(e.scrollHeight-e.clientHeight-$('.end',e).offsetHeight*.55); };
 function enter(id,i) {
-  const t = by(id), k = key(t,i); st.last = [id,i]; keep(); fit(); const p = st.done[k] ? 0 : st.pos[k]||0; if (p) seek(p); prog();
+  const t = by(id), k = key(t,i); st.last = [id,i]; keep(); const p = st.done[k] ? 0 : st.pos[k]||0; if (p) seek(p); prog();
   try { if (has('7.7')) tg.disableVerticalSwipes(); } catch(e){} try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => lock = l).catch(()=>{}); } catch(e){}
   const e = rs(); let y0 = 0; e.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(prog); const y = e.scrollTop; if (st.mode!='pages') { if (y-y0>30) { $('.rd').classList.add('h'); y0 = y; } else if (y<y0) y0 = y; } }, {passive:true});
   e.addEventListener('pointerdown', () => stopAuto(1), {passive:true});
@@ -123,7 +123,7 @@ function startAuto() { const e = rs(); let y = e.scrollTop, l = 0; $('[data-a=au
 
 /* ---------- sheets ---------- */
 function setSheet() { const seg = (a,o,v) => `<div class="seg">${o.map(([k,n]) => `<button data-a="${a}" data-v="${k}" class="${k==v?'on':''}">${n}</button>`).join('')}</div>`;
-  sheet(`<h2>${_('set')}</h2><div class="lab">${_('mode')}</div>${seg('mode',[['strip',_('strip')],['pages',_('pages')]],st.mode)}<div class="lab">${_('size')}</div>${seg('ts',[[.88,'A−'],[1,'A'],[1.15,'A+'],[1.3,'A++']],st.ts)}<div class="lab">${_('bg')}</div><div class="sw">${['#FFFFFF','#F0E4CB','#0C100E'].map((c,i) => `<button data-a="bg" data-v="${i}" class="${i==st.bg?'on':''}" style="background:${c}" aria-label="${_('bg')} ${i+1}"></button>`).join('')}</div><div class="lab">${_('bri')}</div><input id="bri" type="range" min="40" max="100" value="${st.bri}" style="--p:${(st.bri-40)/.6}%" aria-label="${_('bri')}"><div class="lab">${_('spd')}</div>${seg('spd',[[1,'1×'],[2,'2×'],[3,'3×']],st.spd)}`); }
+  sheet(`<h2>${_('set')}</h2><div class="lab">${_('mode')}</div>${seg('mode',[['strip',_('strip')],['pages',_('pages')]],st.mode)}<div class="lab">${_('size')}</div>${seg('ts',[[.88,'A−'],[1,'A'],[1.15,'A+'],[1.3,'A++']],st.ts)}<div class="lab">${_('bg')}</div><div class="sw">${['#FFFFFF','#F0E4CB','#000000'].map((c,i) => `<button data-a="bg" data-v="${i}" class="${i==st.bg?'on':''}" style="background:${c}" aria-label="${_('bg')} ${i+1}"></button>`).join('')}</div><div class="lab">${_('bri')}</div><input id="bri" type="range" min="40" max="100" value="${st.bri}" style="--p:${(st.bri-40)/.6}%" aria-label="${_('bri')}"><div class="lab">${_('spd')}</div>${seg('spd',[[1,'1×'],[2,'2×'],[3,'3×']],st.spd)}`); }
 const langSheet = () => sheet(`<h2>${_('inLang')}</h2><p class="nt">${_('pick2')}</p>${LANGS.map(l => `<button class="opt" data-a="rl" data-v="${l[0]}"><b style="font-weight:600">${l[1]}</b><span class="r" style="color:var(--ok)">${l[0]==st.rl?ic('check'):''}</span></button>`).join('')}`);
 let want = null;
 function paySheet(id,i) { want = [id,i]; const t = by(id), c = t.ch[i], need = c.p-bal(); buzz();
@@ -135,7 +135,7 @@ function buy(b) { if (!want || b.disabled) return; const [id,i] = want, c = by(i
 const topSheet = () => sheet(`<h2>${_('topT')}</h2><p class="nt">${_('bal')}: ${bal()} ${STAR}<br>${_('demo')}</p><div style="margin:10px 0 14px">${[25,50,100].map(n => `<button class="opt" data-a="add" data-v="${n}">${STAR}<b style="font-weight:650">+${n}</b><span class="r">${ic('chevron-right')}</span></button>`).join('')}</div><button class="btn press" data-a="invite">${ic('gift')}${_('inv25')}</button>`);
 // Сервер бота добавляет ?r=... : тогда друга считает он (start). Без сервера ссылка сразу открывает мини-аппку (startapp).
 const refLink = id => `https://t.me/${BOT}?${Q.has('r')?'start':'startapp'}=${id?'t_'+id+'_':'r'}${user.id||0}`;
-const invSheet = () => sheet(`<div style="text-align:center"><div style="width:120px;margin:0 auto 10px">${mascotSvg({wink:1})}</div><h2>${_('inv')}</h2><p class="nt">${_('inv2')}</p></div><div class="link"><span>${refLink().replace('https://','')}</span><button class="ib press" data-a="copy" aria-label="${_('copy')}">${ic('copy')}</button></div><button class="btn press" data-a="send">${ic('share-2')}${_('send')}</button><div class="opt" style="margin-top:8px">${_('friends')}<span class="r">${st.refs}</span></div>`);
+const invSheet = () => sheet(`<div style="text-align:center"><div style="width:112px;margin:0 auto 12px">${mm()}</div><h2>${_('inv')}</h2><p class="nt">${_('inv2')}</p></div><div class="link"><span>${refLink().replace('https://','')}</span><button class="ib press" data-a="copy" aria-label="${_('copy')}">${ic('copy')}</button></div><button class="btn press" data-a="send">${ic('share-2')}${_('send')}</button><div class="opt" style="margin-top:8px">${_('friends')}<span class="r">${st.refs}</span></div>`);
 const share = (link,text) => { const u = `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`; inTg && has('6.1') ? tg.openTelegramLink(u) : window.open(u,'_blank','noopener'); };
 const copyText = async s => { try { await navigator.clipboard.writeText(s); } catch(e) { const a = document.createElement('textarea'); a.value = s; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } buzz('ok'); toast(_('copied')); };
 
@@ -151,17 +151,16 @@ const A = {
   genre:(v,i) => { gf = v; if (i) q = ''; buzz('sel'); draw(1); },
   rl:v => { st.rl = v; keep(); buzz('sel'); shut(); cur()[0]=='read' ? reread() : draw(1); },
   ui:v => { st.ui = v; keep(); buzz('sel'); draw(1); }, theme:v => { st.theme = v; keep(); theme(); draw(1); },
-  mode:v => { const f = frac(); st.mode = v; keep(); stopAuto(); draw(1); seek(f); setSheet(); }, ts:v => { st.ts = +v; keep(); $('.rd').style.setProperty('--ts',v); fit(); setSheet(); },
+  mode:v => { const f = frac(); st.mode = v; keep(); stopAuto(); draw(1); seek(f); setSheet(); }, ts:v => { st.ts = +v; keep(); $('.rd').style.setProperty('--ts',v); setSheet(); },
   bg:v => { st.bg = +v; keep(); reread(); setSheet(); }, spd:v => { st.spd = +v; keep(); setSheet(); }, auto:() => auto ? stopAuto() : startAuto(),
   ob:v => { st.ui = st.rl = v; buzz('sel'); onboard(1); }, start:() => { keep(); const o = $('.ob'); o.classList.add('bye'); setTimeout(() => o.remove(), 280); draw(); deep(); },
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && !b.disabled) A[b.dataset.a](b.dataset.v, b.dataset.i, b); else if (e.target.classList.contains('sc')) { want = null; shut(); } });
 document.addEventListener('input', e => { const t = e.target; if (t.id=='q') { q = t.value; $('#res').innerHTML = results(); } if (t.id=='sk') { stopAuto(); t.style.setProperty('--p',t.value/10+'%'); seek(t.value/1000); } if (t.id=='bri') { st.bri = +t.value; t.style.setProperty('--p',(st.bri-40)/.6+'%'); $('.dim').style.opacity = (100-st.bri)/100; lazy(); } });
 document.addEventListener('keydown', e => { if (e.key=='Escape') back(); if (cur()[0]=='read' && !sheetOn() && st.mode=='pages' && /^Arrow(Left|Right)$/.test(e.key) && e.target.type!='range') rs().scrollBy({left:(e.key=='ArrowLeft'?-1:1)*rs().clientWidth}); });
-addEventListener('resize', () => { if (cur()[0]=='read') fit(); });
 
 function onboard(re) { let o = $('.ob'); if (!o) { o = document.createElement('div'); o.className = 'ob'; document.body.append(o); }
-  o.innerHTML = `<div class="stage"><div class="say">${_('hello')}</div>${mm()}</div><h1>${_('pick')}</h1><p>${_('pick2')}</p><div class="lg">${LANGS.map(l => `<button class="press ${l[0]==st.rl?'on':''}" data-a="ob" data-v="${l[0]}" lang="${l[0]}">${l[1]}</button>`).join('')}</div><button class="btn press" data-a="start">${_('go')}</button>`; }
+  o.innerHTML = `${pic('welcome','wl')}<div class="stage"></div><h1>${_('hello')}</h1><p>${_('pick2')}</p><div class="lg">${LANGS.map(l => `<button class="press ${l[0]==st.rl?'on':''}" data-a="ob" data-v="${l[0]}" lang="${l[0]}">${l[1]}</button>`).join('')}</div><button class="btn press" data-a="start">${_('go')}</button>`; }
 function deep() { const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '', m = /^t_([a-z0-9-]+)/.exec(sp), id = Q.get('t') || (m && m[1]); if (id && by(id)) go('title', id); }
 
 (async () => {
