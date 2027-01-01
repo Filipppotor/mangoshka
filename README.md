@@ -9,9 +9,13 @@ Telegram-бот и мини-аппка для чтения манги на ру�
 
 ## Запуск
 
-1. В @BotFather: `/newbot`, получить токен.
-2. На сервере: `bash install.sh`, вставить токен. Имя, описание, аватар, команды и кнопку меню бот настроит сам.
-3. Картинка «до старта»: @BotFather → Edit Bot → Edit Description Picture → `assets/botfather_640x360.png`.
+Бот: [@mangoshka_read_bot](https://t.me/mangoshka_read_bot). На сервере от root:
+
+```
+curl -fsSL https://raw.githubusercontent.com/Filipppotor/mangoshka/main/install.sh -o /tmp/m.sh && bash /tmp/m.sh
+```
+
+Скрипт спросит токен (@BotFather, `/mybots`, бот, API Token) и поставит автозапуск.
 
 ## Добавить свою мангу
 
