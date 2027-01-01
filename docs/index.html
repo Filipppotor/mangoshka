@@ -545,6 +545,8 @@ function deep() { const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start
   try { const x = await fetch('library.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []); if (Array.isArray(x)) LIB.push(...x.filter(t => t.id && t.ch && !by(t.id))); } catch(e){}
   st.refs = Math.max(st.refs, Math.min(9999, parseInt(Q.get('r'))||0)); theme();
   const first = !st.rl, g = [Q.get('l'), user.language_code, navigator.language].map(x => (x||'').slice(0,2)).find(x => LANGS.some(l => l[0]==x)) || 'ru';
+  const bl = Q.get('l'); // язык, выбранный в чате бота: применяем, только когда он там сменился
+  if (LANGS.some(l => l[0]==bl) && bl!=st.bl) { if (!first && st.bl) st.ui = st.rl = bl; st.bl = bl; if (!first) keep(); }
   if (first) { st.ui = st.rl = g; draw(); onboard(); } else { draw(); deep(); }
 })();
 
