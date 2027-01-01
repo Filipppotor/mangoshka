@@ -1,0 +1,5 @@
+.env
+users.json
+users.tmp
+node_modules/
+__pycache__/
