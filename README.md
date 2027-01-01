@@ -18,7 +18,7 @@ curl -fsSL https://raw.githubusercontent.com/Filipppotor/mangoshka/main/install.
 
 Скрипт спросит токен (@BotFather, `/mybots`, бот, API Token) и поставит автозапуск.
 
-Эта же команда обновляет бота, токен второй раз не спрашивает.
+Эта же команда обновляет бота, токен второй раз не спрашивает. Ещё она предлагает автообновление: раз в 10 минут сервер забирает новую версию из этого репозитория. Отключить: `systemctl disable --now mangoshka-update.timer`.
 
 ## Напоминания
 

@@ -175,7 +175,9 @@ if __name__ == '__main__':
     stamp = f'{ME}|{APP}|2'
     if db.get('setup') != stamp: call('deleteWebhook'); setup(); db['setup'] = stamp; save()
     print(f'@{ME} работает', flush=True); off = 0
+    me = pathlib.Path(__file__); born = me.stat().st_mtime
     while True:
+        if me.stat().st_mtime != born: sys.exit('вышла новая версия, перезапуск')  # поднимет systemd
         more = daily()
         try: ups = call('getUpdates', offset=off, timeout=0 if more else 50, allowed_updates=['message', 'callback_query'])
         except (TgError, OSError, ValueError) as e: print('связь:', e, flush=True); time.sleep(3); continue
