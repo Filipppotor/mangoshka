@@ -4,11 +4,11 @@
 ПАПКА/manga.json   {"id":"moya-manga", "g":["action"], "tl":{"ru":"Название","en":"Title"}, "ds":{"ru":"Описание"},
                     "ch":[{"n":{"ru":"Название главы"}, "p":0}, {"n":{"ru":"Вторая"}, "p":10}]}
 ПАПКА/cover.jpg    вертикальная обложка
-ПАПКА/1/ru/*.jpg   страницы главы 1 на русском, порядок по имени файла; другие языки в 1/uz, 1/en, 1/ja
+ПАПКА/1/ru/*.jpg   страницы главы 1 на русском, порядок по имени файла; другие языки в 1/uz, 1/en
 Если файлы страниц уже загружены, папку главы можно не класть: старые страницы останутся."""
 import json, pathlib, re, sys
 from PIL import Image
-ROOT = pathlib.Path(__file__).resolve().parent; L = ('ru', 'uz', 'en', 'ja'); EXT = {'.jpg', '.jpeg', '.png', '.webp'}
+ROOT = pathlib.Path(__file__).resolve().parent; L = ('ru', 'uz', 'en'); EXT = {'.jpg', '.jpeg', '.png', '.webp'}
 num = lambda p: [int(x) if x.isdigit() else x.lower() for x in re.split(r'(\d+)', p.name)]
 def conv(src, dst, w):
     im = Image.open(src).convert('RGB')

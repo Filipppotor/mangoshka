@@ -14,44 +14,44 @@ if not TOKEN or not APP.startswith('https://'): sys.exit('Заполни .env: B
 DB = ROOT / 'users.json'
 CLOSED = os.environ.get('CLOSED_URL', '')  # закрытый раздел: адрес получают только CLOSED_USERS (id и username через запятую)
 CLOSED_USERS = {n.strip().lstrip('@').lower() for n in os.environ.get('CLOSED_USERS', '').split(',')} - {''}
-L = ('ru', 'uz', 'en', 'ja'); NAMES = {'ru': 'Русский', 'uz': 'Özbekça', 'en': 'English', 'ja': '日本語'}
-TITLES = {'glass': ('Стеклянный клинок', 'Şişa tiğ', 'The Glass Blade', '硝子の刃'), 'duke': ('Контракт с зимним герцогом', 'Qiş gersogi bilan şartnoma', 'Contract with the Winter Duke', '冬の公爵との契約'), 'ash': ('Пепел тысячи мечей', 'Ming qiliç kuli', 'Ashes of a Thousand Swords', '千剣の灰')}
+L = ('ru', 'uz', 'en'); NAMES = {'ru': 'Русский', 'uz': 'Özbekça', 'en': 'English'}
+TITLES = {'glass': ('Стеклянный клинок', 'Şişa tiğ', 'The Glass Blade'), 'duke': ('Контракт с зимним герцогом', 'Qiş gersogi bilan şartnoma', 'Contract with the Winter Duke'), 'ash': ('Пепел тысячи мечей', 'Ming qiliç kuli', 'Ashes of a Thousand Swords')}
 HOUR, TZ = int(os.environ.get('REMIND_HOUR', 19)), datetime.timezone(datetime.timedelta(hours=5))  # напоминание в 19:00 по Ташкенту
-DAILY = [  # (история, текст на ru, uz, en, ja); картинка assets/dayN.jpg, меняется каждый день
- ('glass', ('Небо над Ташкентом треснуло. А у курьера остался один заказ.', 'Toşkent osmoni yorildi. Kuryerda esa bitta buyurtma qoldi.', 'The sky over Tashkent has cracked. And the courier has one order left.', 'タシケントの空が割れた。配達員に残された荷物は、あと一つ。')),
- ('duke', ('«Улыбайтесь. И не касайтесь правой руки». Что будет, если коснуться?', '«Jilmaying. Va öng qölimga tegmang». Tegsa nima böladi?', '“Smile. And do not touch my right hand.” What happens if she does?', '「笑って。右手には触れるな」。もし触れたら？')),
- ('ash', ('Бандит потребовал чужой меч. Он ещё не знает, у кого.', 'Qaroqçi birovning qiliçini talab qildi. Kimdanligini hali bilmaydi.', 'The bandit demanded a stranger’s sword. He doesn’t know whose yet.', '山賊は剣を寄こせと言った。相手が誰かも知らずに。')),
- ('glass', ('Четыре года клинок искала Ночная служба. А выбрал он курьера.', 'Tungi xizmat bu tiğni tört yil qidirdi. U esa kuryerni tanladi.', 'The Night Service hunted the blade for four years. It chose a courier.', '夜間局が四年探した剣。選ばれたのは配達員だった。')),
- ('duke', ('Пункт седьмой никто не дочитывает. Элиана дочитала.', 'Yettinçi bandni heç kim oxirigaça öqimaydi. Eliana öqidi.', 'Nobody reads clause seven to the end. Eliana did.', '第七条を最後まで読む者はいない。エリアナは読んだ。')),
- ('ash', ('Десять лет он не вынимал меч. Сегодня на дороге стоит та, ради кого его вынимают.', 'Ön yil qiliçini suğurmadi. Bugun yölda uni suğurişga arziydigan ayol turibdi.', 'Ten years without drawing his sword. Tonight the one worth drawing it for stands on the road.', '十年抜かなかった剣。今夜、道の先に立つのは、抜くに値する相手。')),
+DAILY = [  # (история, текст на ru, uz, en); картинка assets/dayN.jpg, меняется каждый день
+ ('glass', ('Небо над Ташкентом треснуло. А у курьера остался один заказ.', 'Toşkent osmoni yorildi. Kuryerda esa bitta buyurtma qoldi.', 'The sky over Tashkent has cracked. And the courier has one order left.')),
+ ('duke', ('«Улыбайтесь. И не касайтесь правой руки». Что будет, если коснуться?', '«Jilmaying. Va öng qölimga tegmang». Tegsa nima böladi?', '“Smile. And do not touch my right hand.” What happens if she does?')),
+ ('ash', ('Бандит потребовал чужой меч. Он ещё не знает, у кого.', 'Qaroqçi birovning qiliçini talab qildi. Kimdanligini hali bilmaydi.', 'The bandit demanded a stranger’s sword. He doesn’t know whose yet.')),
+ ('glass', ('Четыре года клинок искала Ночная служба. А выбрал он курьера.', 'Tungi xizmat bu tiğni tört yil qidirdi. U esa kuryerni tanladi.', 'The Night Service hunted the blade for four years. It chose a courier.')),
+ ('duke', ('Пункт седьмой никто не дочитывает. Элиана дочитала.', 'Yettinçi bandni heç kim oxirigaça öqimaydi. Eliana öqidi.', 'Nobody reads clause seven to the end. Eliana did.')),
+ ('ash', ('Десять лет он не вынимал меч. Сегодня на дороге стоит та, ради кого его вынимают.', 'Ön yil qiliçini suğurmadi. Bugun yölda uni suğurişga arziydigan ayol turibdi.', 'Ten years without drawing his sword. Tonight the one worth drawing it for stands on the road.')),
 ]
 T = {
- 'off': ('Не напоминать', 'Eslatma kerak emas', 'Stop reminders', 'お知らせを停止'), 'on': ('Включить снова', 'Qayta yoqiş', 'Turn back on', '再開する'),
- 'offd': ('Больше не напоминаю. Вернуть можно кнопкой ниже или командой /remind.', 'Endi eslatmayman. Quyidagi tugma yoki /remind bilan qayta yoqasiz.', 'No more reminders. Turn them back on below or with /remind.', 'お知らせを停止しました。下のボタンか /remind で再開できます。'),
- 'ond': ('Напоминаю раз в день, вечером. Выключить: /stop', 'Kuniga bir marta, keçqurun eslataman. Öçiriş: /stop', 'One reminder a day, in the evening. Turn off: /stop', '1日1回、夜にお知らせします。停止は /stop'),
- 'post': ('Пост для пересылки', 'Ulaşiş uçun post', 'Post to forward', '転送用の投稿'),
- 'postt': ('<b>Мангошка: манхва прямо в Telegram</b>\n\nКурьер с мечом из стекла. Герцог, которого нельзя трогать. Мастер, который не вынимает меч.\n\nЧитай на русском, узбекском, английском или японском. Первые главы бесплатные.', '<b>Mangoşka: manhva Telegramning özida</b>\n\nŞişa qiliçli kuryer. Tegib bölmaydigan gersog. Qiliçini suğurmaydigan usta.\n\nRus, özbek, ingliz yoki yapon tilida öqi. Birinçi boblar bepul.', '<b>Mangoshka: manhwa right inside Telegram</b>\n\nA courier with a glass sword. A duke no one may touch. A master who never draws his blade.\n\nRead in Russian, Uzbek, English or Japanese. First chapters are free.', '<b>マンゴーシュカ：Telegramで読むマンファ</b>\n\n硝子の剣を持つ配達員。触れてはならない公爵。剣を抜かない達人。\n\nロシア語、ウズベク語、英語、日本語で。第1話は無料。'),
- 'posth': ('Готово. Перешли пост выше друзьям или в канал: кнопка в нём ведёт по твоей ссылке.', 'Tayyor. Yuqoridagi postni döstlarga yoki kanalga yubor: tugma sening havolangga olib boradi.', 'Done. Forward the post above to friends or a channel: its button carries your link.', '完成。上の投稿を友だちやチャンネルに転送してね。ボタンはあなたのリンクにつながります。'),
- 'hi': ('<b>Привет, {n}. Я Мангошка.</b>\n\nЧитай манхву прямо в Telegram: лентой или страницами, на русском, узбекском, английском и японском. Место, где ты остановился, я запомню.\n\nПервая глава каждой истории бесплатная.',
-        '<b>Salom, {n}! Men Mangoşkaman.</b>\n\nMangani Telegramning özida öqi: lenta yoki sahifalab, rus, özbek, ingliz va yapon tillarida. Qayerda töxtaganingni eslab qolaman.\n\nHar bir hikoyaning birinçi bobi bepul.',
-        '<b>Hi {n}, I’m Mangoshka.</b>\n\nRead manga right inside Telegram: scroll or flip pages, in Russian, Uzbek, English and Japanese. I’ll keep your place.\n\nThe first chapter of every story is free.',
-        '<b>{n}さん、こんにちは。マンゴーシュカです。</b>\n\nTelegramの中でマンガが読めます。縦スクロールでもページ送りでも。ロシア語、ウズベク語、英語、日本語に対応。続きもちゃんと覚えています。\n\nどの作品も第1話は無料です。'),
- 'title': ('<b>{t}</b>\n\nТебе посоветовали эту историю. Открывай, первая глава бесплатная.', '<b>{t}</b>\n\nSenga şu hikoyani tavsiya qilişdi. Oçib kör, birinçi bob bepul.', '<b>{t}</b>\n\nSomeone recommended this story to you. Open it, the first chapter is free.', '<b>{t}</b>\n\nおすすめの作品が届きました。第1話は無料です。'),
- 'read': ('Читать манхву', 'Manhva öqiş', 'Read manhwa', 'マンファを読む'), 'readt': ('Открыть историю', 'Hikoyani oçiş', 'Open the story', '作品を開く'),
- 'inv': ('Позвать друга', 'Döstni çaqiriş', 'Invite a friend', '友だちを招待'), 'lang': ('Язык', 'Til', 'Language', '言語'), 'help': ('Как это работает', 'Bu qanday işlaydi', 'How it works', '使い方'), 'back': ('Назад', 'Orqaga', 'Back', '戻る'), 'menu': ('Читать', 'Öqiş', 'Read', '読む'),
- 'pick': ('<b>На каком языке читаем?</b>\n\nНа нём будут и реплики в манге, и сам бот.', '<b>Qaysi tilda öqiymiz?</b>\n\nMangadagi gaplar ham, bot ham şu tilda böladi.', '<b>Which language do you read in?</b>\n\nBoth the speech bubbles and the bot will use it.', '<b>何語で読みますか？</b>\n\nふきだしもボットもこの言語になります。'),
- 'invite': ('<b>Позови друга и получи 25 ⭐</b>\n\nТвоя ссылка:\n{u}\n\nДрузей пришло: {c}', '<b>Döstingni çaqir va 25 ⭐ ol</b>\n\nHavolang:\n{u}\n\nKelgan döstlar: {c}', '<b>Invite a friend, get 25 ⭐</b>\n\nYour link:\n{u}\n\nFriends joined: {c}', '<b>友だちを招待して25 ⭐</b>\n\nあなたのリンク：\n{u}\n\n参加した友だち：{c}'),
- 'send': ('Отправить другу', 'Döstga yuboriş', 'Send to a friend', '友だちに送る'), 'msg': ('Читаю мангу прямо в Telegram, на 4 языках. Заходи:', 'Mangani Telegramning özida öqiyapman, 4 tilda. Kir:', 'I’m reading manga right inside Telegram, in 4 languages. Join me:', 'Telegramでマンガ読んでるよ。4言語対応！'),
- 'joined': ('По твоей ссылке пришёл друг: +25 ⭐. Открой читалку кнопкой ниже, и они появятся на балансе.', 'Havolang orqali döst keldi: +25 ⭐. Quyidagi tugma bilan oç, ular balansda körinadi.', 'A friend joined with your link: +25 ⭐. Open the reader below to see them in your balance.', '友だちが参加しました：+25 ⭐。下のボタンから開くと残高に反映されます。'),
+ 'off': ('Не напоминать', 'Eslatma kerak emas', 'Stop reminders'), 'on': ('Включить снова', 'Qayta yoqiş', 'Turn back on'),
+ 'offd': ('Больше не напоминаю. Вернуть можно кнопкой ниже или командой /remind.', 'Endi eslatmayman. Quyidagi tugma yoki /remind bilan qayta yoqasiz.', 'No more reminders. Turn them back on below or with /remind.'),
+ 'ond': ('Напоминаю раз в день, вечером. Выключить: /stop', 'Kuniga bir marta, keçqurun eslataman. Öçiriş: /stop', 'One reminder a day, in the evening. Turn off: /stop'),
+ 'post': ('Пост для пересылки', 'Ulaşiş uçun post', 'Post to forward'),
+ 'postt': ('<b>Мангошка: манхва прямо в Telegram</b>\n\nКурьер с мечом из стекла. Герцог, которого нельзя трогать. Мастер, который не вынимает меч.\n\nЧитай на русском, узбекском или английском. Первые главы бесплатные.', '<b>Mangoşka: manhva Telegramning özida</b>\n\nŞişa qiliçli kuryer. Tegib bölmaydigan gersog. Qiliçini suğurmaydigan usta.\n\nRus, özbek yoki ingliz tilida öqi. Birinçi boblar bepul.', '<b>Mangoshka: manhwa right inside Telegram</b>\n\nA courier with a glass sword. A duke no one may touch. A master who never draws his blade.\n\nRead in Russian, Uzbek or English. First chapters are free.'),
+ 'posth': ('Готово. Перешли пост выше друзьям или в канал: кнопка в нём ведёт по твоей ссылке.', 'Tayyor. Yuqoridagi postni döstlarga yoki kanalga yubor: tugma sening havolangga olib boradi.', 'Done. Forward the post above to friends or a channel: its button carries your link.'),
+ 'hi': ('<b>Привет, {n}. Я Мангошка.</b>\n\nЧитай манхву прямо в Telegram: лентой или страницами, на русском, узбекском и английском. Место, где ты остановился, я запомню.\n\nПервая глава каждой истории бесплатная.',
+        '<b>Salom, {n}! Men Mangoşkaman.</b>\n\nMangani Telegramning özida öqi: lenta yoki sahifalab, rus, özbek va ingliz tillarida. Qayerda töxtaganingni eslab qolaman.\n\nHar bir hikoyaning birinçi bobi bepul.',
+        '<b>Hi {n}, I’m Mangoshka.</b>\n\nRead manga right inside Telegram: scroll or flip pages, in Russian, Uzbek and English. I’ll keep your place.\n\nThe first chapter of every story is free.'),
+ 'title': ('<b>{t}</b>\n\nТебе посоветовали эту историю. Открывай, первая глава бесплатная.', '<b>{t}</b>\n\nSenga şu hikoyani tavsiya qilişdi. Oçib kör, birinçi bob bepul.', '<b>{t}</b>\n\nSomeone recommended this story to you. Open it, the first chapter is free.'),
+ 'read': ('Читать манхву', 'Manhva öqiş', 'Read manhwa'), 'readt': ('Открыть историю', 'Hikoyani oçiş', 'Open the story'),
+ 'inv': ('Позвать друга', 'Döstni çaqiriş', 'Invite a friend'), 'lang': ('Язык', 'Til', 'Language'), 'help': ('Как это работает', 'Bu qanday işlaydi', 'How it works'), 'back': ('Назад', 'Orqaga', 'Back'), 'menu': ('Читать', 'Öqiş', 'Read'),
+ 'pick': ('<b>На каком языке читаем?</b>\n\nНа нём будут и реплики в манге, и сам бот.', '<b>Qaysi tilda öqiymiz?</b>\n\nMangadagi gaplar ham, bot ham şu tilda böladi.', '<b>Which language do you read in?</b>\n\nBoth the speech bubbles and the bot will use it.'),
+ 'invite': ('<b>Позови друга и получи 25 ⭐</b>\n\nТвоя ссылка:\n{u}\n\nДрузей пришло: {c}', '<b>Döstingni çaqir va 25 ⭐ ol</b>\n\nHavolang:\n{u}\n\nKelgan döstlar: {c}', '<b>Invite a friend, get 25 ⭐</b>\n\nYour link:\n{u}\n\nFriends joined: {c}'),
+ 'send': ('Отправить другу', 'Döstga yuboriş', 'Send to a friend'), 'msg': ('Читаю мангу прямо в Telegram, на 3 языках. Заходи:', 'Mangani Telegramning özida öqiyapman, 3 tilda. Kir:', 'I’m reading manga right inside Telegram, in 3 languages. Join me:'),
+ 'joined': ('По твоей ссылке пришёл друг: +25 ⭐. Открой читалку кнопкой ниже, и они появятся на балансе.', 'Havolang orqali döst keldi: +25 ⭐. Quyidagi tugma bilan oç, ular balansda körinadi.', 'A friend joined with your link: +25 ⭐. Open the reader below to see them in your balance.'),
  'how': ('<b>Как это работает</b>\n\n1. Нажми «Читать манхву» и выбери историю.\n2. Язык меняется кнопкой сверху, даже посреди главы.\n3. Закрытые главы открываются за звёзды ⭐. Сейчас это демо: настоящие звёзды не списываются.\n4. За каждого друга по твоей ссылке +25 ⭐.\n\n/read читать\n/invite позвать друга\n/post пост для пересылки\n/lang язык\n/stop не напоминать',
          '<b>Bu qanday işlaydi</b>\n\n1. «Manhva öqiş» tugmasini bosib, hikoya tanla.\n2. Til yuqoridagi tugma bilan almaşadi, hatto bob ortasida ham.\n3. Yopiq boblar yulduzlar ⭐ bilan oçiladi. Hozir bu demo: haqiqiy yulduzlar yeçilmaydi.\n4. Havolang orqali kelgan har bir döst uçun +25 ⭐.\n\n/read öqiş\n/invite döstni çaqiriş\n/post ulaşiş uçun post\n/lang til\n/stop eslatmaslik',
-         '<b>How it works</b>\n\n1. Tap “Read manhwa” and pick a story.\n2. Switch language with the button at the top, even mid-chapter.\n3. Locked chapters open with Stars ⭐. This is a demo: no real Stars are charged.\n4. Every friend who joins with your link gives you +25 ⭐.\n\n/read read\n/invite invite a friend\n/post post to forward\n/lang language\n/stop stop reminders',
-         '<b>使い方</b>\n\n1. 「マンファを読む」を押して作品を選びます。\n2. 言語は上のボタンで、途中でも変えられます。\n3. ロックされた話はスター⭐で開きます。デモ版なので本物のスターは使われません。\n4. あなたのリンクから友だちが参加すると+25 ⭐。\n\n/read 読む\n/invite 招待\n/post 転送用の投稿\n/lang 言語\n/stop お知らせを停止'),
- 'desc': ('Манхва прямо в Telegram: лента или страницы, 4 языка, закладки и место, где ты остановился. Нажми «Старт», первая глава бесплатная.', 'Manga Telegramning özida: lenta yoki sahifalar, 4 til, xatçöplar. «Start»ni bos, birinçi bob bepul.', 'Manga right inside Telegram: scroll or pages, 4 languages, bookmarks and your place saved. Press Start, the first chapter is free.', 'Telegramで読めるマンガ。縦スクロールとページ送り、4言語、しおり機能つき。第1話は無料です。'),
- 'short': ('Манхва на 4 языках, прямо в Telegram', '4 tilda manga öqiş', 'Manga reader in 4 languages', '4言語対応マンガリーダー'), 'name': ('Мангошка, читай манхву', 'Mangoşka, manhva öqiş', 'Mangoshka, manhwa reader', 'マンゴーシュカ'),
+         '<b>How it works</b>\n\n1. Tap “Read manhwa” and pick a story.\n2. Switch language with the button at the top, even mid-chapter.\n3. Locked chapters open with Stars ⭐. This is a demo: no real Stars are charged.\n4. Every friend who joins with your link gives you +25 ⭐.\n\n/read read\n/invite invite a friend\n/post post to forward\n/lang language\n/stop stop reminders'),
+ 'desc': ('Манхва прямо в Telegram: лента или страницы, 3 языка, закладки и место, где ты остановился. Нажми «Старт», первая глава бесплатная.', 'Manga Telegramning özida: lenta yoki sahifalar, 3 til, xatçöplar. «Start»ni bos, birinçi bob bepul.', 'Manga right inside Telegram: scroll or pages, 3 languages, bookmarks and your place saved. Press Start, the first chapter is free.'),
+ 'short': ('Манхва на 3 языках, прямо в Telegram', '3 tilda manga öqiş', 'Manga reader in 3 languages'), 'name': ('Мангошка, читай манхву', 'Mangoşka, manhva öqiş', 'Mangoshka, manhwa reader'),
 }
 try: db = json.loads(DB.read_text(encoding='utf-8'))
 except FileNotFoundError: db = {'users': {}, 'files': {}}
+for v in db['users'].values():  # язык, которого больше нет (японский): переводим на английский
+    if v.get('lang') not in L: v['lang'] = 'en'
 try:  # названия манги, добавленной через add_manga.py
     for k, v in json.loads((ROOT / 'assets' / 'titles.json').read_text(encoding='utf-8')).items(): TITLES.setdefault(k, tuple(v.get(l) or v.get('ru') or next(iter(v.values())) for l in L))
 except (FileNotFoundError, ValueError): pass
@@ -93,7 +93,7 @@ def link(uid): return f'https://t.me/{ME}?start=r{uid}'
 def view(uid, k, title=None):
     if k == 'lang':
         b = [{'text': NAMES[l], 'callback_data': 'l:' + l, **({'style': 'primary'} if l == db['users'][uid]['lang'] else {})} for l in L]
-        return t(uid, 'pick'), {'inline_keyboard': [b[:2], b[2:], back(uid)]}
+        return t(uid, 'pick'), {'inline_keyboard': [b, back(uid)]}
     if k == 'inv':
         s = 'https://t.me/share/url?' + urllib.parse.urlencode({'url': link(uid), 'text': t(uid, 'msg')}, quote_via=urllib.parse.quote)
         return t(uid, 'invite', u=link(uid), c=db['users'][uid]['refs']), {'inline_keyboard': [[{'text': t(uid, 'post'), 'callback_data': 'post', 'style': 'success'}], [{'text': t(uid, 'send'), 'url': s}], back(uid)]}
@@ -171,6 +171,8 @@ def setup():
             x = {'language_code': lc} if lc else {}
             soft('setMyCommands', commands=c, **x)
             for meth, arg, key in (('setMyName', 'name', 'name'), ('setMyDescription', 'description', 'desc'), ('setMyShortDescription', 'short_description', 'short')): soft(meth, **{arg: T[key][i]}, **x)
+    soft('deleteMyCommands', language_code='ja')  # японский убран: стираем его команды, имя и описание
+    for meth, arg in (('setMyName', 'name'), ('setMyDescription', 'description'), ('setMyShortDescription', 'short_description')): soft(meth, **{arg: '', 'language_code': 'ja'})
     soft('setMyProfilePhoto', photo={'type': 'static', 'photo': 'attach://pic'}, files={'pic': ROOT / 'assets' / 'avatar.jpg'})
     soft('setChatMenuButton', menu_button={'type': 'web_app', 'text': T['menu'][0], 'web_app': {'url': f'{APP}?b={ME}'}})
 if __name__ == '__main__':
@@ -178,7 +180,7 @@ if __name__ == '__main__':
         try: ME = call('getMe')['username']; break
         except TgError as e: sys.exit(f'Telegram не принял токен: {e}')
         except OSError as e: print('нет связи, повтор:', e); time.sleep(5)
-    stamp = f'{ME}|{APP}|2'
+    stamp = f'{ME}|{APP}|3'
     if db.get('setup') != stamp: call('deleteWebhook'); setup(); db['setup'] = stamp; save()
     print(f'@{ME} работает', flush=True); off = 0
     me = pathlib.Path(__file__); born = me.stat().st_mtime
