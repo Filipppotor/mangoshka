@@ -50,6 +50,9 @@ T = {
 }
 try: db = json.loads(DB.read_text(encoding='utf-8'))
 except FileNotFoundError: db = {'users': {}, 'files': {}}
+try:  # названия манги, добавленной через add_manga.py
+    for k, v in json.loads((ROOT / 'assets' / 'titles.json').read_text(encoding='utf-8')).items(): TITLES.setdefault(k, tuple(v.get(l) or v.get('ru') or next(iter(v.values())) for l in L))
+except (FileNotFoundError, ValueError): pass
 def save():
     tmp = DB.with_suffix('.tmp'); tmp.write_text(json.dumps(db, ensure_ascii=False), encoding='utf-8'); os.replace(tmp, DB)
 

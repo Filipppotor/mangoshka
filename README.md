@@ -24,17 +24,9 @@ curl -fsSL https://raw.githubusercontent.com/Filipppotor/mangoshka/main/install.
 
 Раз в день в 19:00 по Ташкенту, шесть разных текстов с картинками по кругу. Час меняется строкой `REMIND_HOUR=20` в `/opt/mangoshka/.env`. Отписка: кнопка под сообщением или `/stop`.
 
-## Добавить свою мангу
+## Добавить мангу
 
-Картинки глав кладутся в `docs/manga/...`, а история описывается в `docs/library.json`:
-
-```json
-[{"id":"moya", "g":["Драма"], "cover":"manga/moya/cover.jpg",
-  "tl":{"ru":"Название","en":"Title"}, "ds":{"ru":"Описание"},
-  "ch":[{"n":{"ru":"Глава"}, "p":0, "pages":{"ru":["manga/moya/1/01.jpg"],"en":["manga/moya/1/en01.jpg"]}}]}]
-```
-
-`p` это цена в демо-звёздах, 0 значит бесплатно. Звёзды ненастоящие: оплата в приложении только имитируется.
+`python3 add_manga.py папка`. Подробно об этом и об управлении ботом: [CLAUDE.md](CLAUDE.md).
 
 ## Сборка
 

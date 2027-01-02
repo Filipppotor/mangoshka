@@ -24,7 +24,7 @@ const STAR = '<svg class="sta" viewBox="0 0 24 24" aria-hidden="true"><path d="M
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const pic = (n,c='',x='') => `<img class="${c}" src="img/${n}.webp" alt="" ${x}>`, mm = () => pic('avatar','mm');
 const cov = t => t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : pic(t.id,'','loading="lazy"');
-const thumb = (t,c) => c.f ? pic(c.f[0][0],'','loading="lazy"') : `<img src="${esc((T(c.pages)||[])[0]||'')}" alt="" loading="lazy">`;
+const thumb = (t,c) => c.f ? pic(c.f[0][0],'','loading="lazy"') : `<img src="${esc([].concat((T(c.pages)||[])[0]||'')[0])}" alt="" loading="lazy">`;
 const by = id => LIB.find(t => t.id==id), key = (t,i) => t.id+'.'+i;
 const open = (t,i) => !t.ch[i].p || st.own[key(t,i)];
 const pct = t => t.ch.reduce((a,c,i) => a + (st.done[key(t,i)] ? 1 : (st.pos[key(t,i)]||0)), 0) / t.ch.length;
@@ -60,7 +60,7 @@ const inviteCard = () => `<button class="inv press" data-a="invite">${mm()}<span
 
 const V = {
   home() {
-    const l = st.last && by(st.last[0]), day = Math.floor(Date.now()/864e5), t = l && pct(l)<1 ? l : LIB.find((x,i) => i==day%3 && pct(x)<1) || LIB.find(x => pct(x)<1) || LIB[day%3], i = nextCh(t), on = l===t && pct(t)>0;
+    const l = st.last && by(st.last[0]), day = Math.floor(Date.now()/864e5), t = l && pct(l)<1 ? l : LIB.find((x,i) => i==day%LIB.length && pct(x)<1) || LIB.find(x => pct(x)<1) || LIB[day%LIB.length], i = nextCh(t), on = l===t && pct(t)>0;
     return `<section class="v">${topbar()}<div class="hero" style="--hc:${t.ink||'#0E0F12'}">${cov(t).replace('loading="lazy"','')}<div class="hb"><div class="gn">${esc(genres(t))}</div><h1>${esc(T(t.tl))}</h1>${on?`<p>${chName(i)}. ${esc(T(t.ch[i].n))}</p><div class="bar"><i style="width:${Math.max(4,pct(t)*100)}%"></i></div>`:`<p>${esc(T(t.ds))}</p>`}<div style="display:flex;gap:8px"><button class="btn press" data-a="read" data-v="${t.id}" data-i="${i}">${ic('book-open')}${on?_('cont'):_('read')}</button><button class="ib press" style="width:52px;height:52px;background:#ffffff26" data-a="title" data-v="${t.id}" aria-label="${_('chs')}">${ic('list')}</button></div></div></div>
     <h2>${_('fresh')}</h2><div>${LIB.map(item).join('')}</div>${inviteCard()}</section>`;
   },
@@ -89,7 +89,7 @@ const V = {
   },
   read(id,i) {
     const t = by(id), c = t.ch[i], B = [['#FFFFFF','#17211B'],['#F0E4CB','#2B2114'],['#000000','#F2F2F4']][st.bg];
-    const ps = c.f ? c.f.map(panel) : (T(c.pages)||[]).map(u => `<div class="pn" style="--ar:.7"><img src="${esc(u)}" alt="" loading="lazy"></div>`);
+    const ps = c.f ? c.f.map(panel) : (T(c.pages)||[]).map(x => { const [u,w,h] = [].concat(x); return `<div class="pn"><img src="${esc(u)}" alt="" loading="lazy"${w&&h?` width="${+w}" height="${+h}"`:''}></div>`; });
     const nx = t.ch[i+1], ot = LIB[(LIB.indexOf(t)+1)%LIB.length];
     const end = `<div class="end">${nx?`<h2>${chName(i+1)}. ${esc(T(nx.n))}</h2><button class="btn press" data-a="read" data-v="${id}" data-i="${i+1}">${_('next')}${open(t,i+1)?'':` <span>${nx.p}${STAR}</span>`}</button>`:`<h2>${_('fin')}</h2><button class="btn press" data-a="swap" data-v="${ot.id}">${_('more')}: ${esc(T(ot.tl))}</button>`}<button class="btn g press" data-a="share" data-v="${id}">${ic('share-2')}${_('share')}</button><button class="btn g press" data-a="back">${_('toT')}</button></div>`;
     const pg = st.mode=='pages', w = h => pg ? `<div class="pw">${h}</div>` : h;
@@ -166,7 +166,7 @@ function deep() { const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start
 (async () => {
   try { if (tg) { tg.ready(); tg.expand(); if (has('6.1')) tg.BackButton.onClick(back); tg.onEvent('themeChanged', theme); } } catch(e){}
   await cloud0();
-  try { const x = await fetch('library.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []); if (Array.isArray(x)) LIB.push(...x.filter(t => t.id && t.ch && !by(t.id))); } catch(e){}
+  try { const x = await fetch('library.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []); if (Array.isArray(x)) LIB.unshift(...x.filter(t => t.id && t.ch && !by(t.id))); } catch(e){}
   st.refs = Math.max(st.refs, Math.min(9999, parseInt(Q.get('r'))||0)); theme();
   const first = !st.rl, g = [Q.get('l'), user.language_code, navigator.language].map(x => (x||'').slice(0,2)).find(x => LANGS.some(l => l[0]==x)) || 'ru';
   const bl = Q.get('l'); // язык, выбранный в чате бота: применяем, только когда он там сменился
