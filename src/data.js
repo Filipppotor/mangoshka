@@ -86,7 +86,7 @@ const TX = {
  go:['Начать читать','Öqişni boşlaş','Start reading','読みはじめる'],
  home:['Главная','Boş sahifa','Home','ホーム'], search:['Поиск','Qidiruv','Search','さがす'], shelf:['Полка','Tokça','Shelf','本棚'], me:['Профиль','Profil','Profile','マイページ'],
  cont:['Продолжить','Davom etiş','Continue','つづきを読む'], read:['Читать','Öqiş','Read','読む'], again:['Читать заново','Qayta öqiş','Read again','もう一度読む'],
- fresh:['Все истории','Barça hikoyalar','All stories','すべての作品'], ch:['Глава','Bob','Chapter','第'], chs:['Главы','Boblar','Chapters','チャプター'],
+ closed:['Закрытый раздел','Yopiq bölim','Private section','限定公開'], fresh:['Все истории','Barça hikoyalar','All stories','すべての作品'], ch:['Глава','Bob','Chapter','第'], chs:['Главы','Boblar','Chapters','チャプター'],
  free:['бесплатно','bepul','free','無料'], opened:['открыта','oçilgan','unlocked','購入済み'], readd:['прочитана','öqilgan','read','読了'],
  inLang:['Язык чтения','Öqiş tili','Reading language','読む言語'], ph:['Название или жанр','Nomi yoki janri','Title or genre','タイトル・ジャンル'], all:['Все','Hammasi','All','すべて'],
  none:['Ничего не нашлось','Heç narsa topilmadi','Nothing found','見つかりませんでした'], none2:['Попробуй другое слово или сбрось жанр.','Boşqa söz yozing yoki janrni bekor qiling.','Try another word or clear the genre.','別の言葉かジャンルで試してね。'], reset:['Сбросить','Tozalaş','Reset','リセット'],

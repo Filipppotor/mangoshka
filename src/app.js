@@ -11,7 +11,8 @@ const KEY = 'mangoshka2';
 let st = { ui:null, rl:null, save:[], own:{}, pos:{}, done:{}, spent:0, top:0, refs:0, last:null, theme:'dark', mode:'strip', ts:1, bg:2, bri:100, spd:2, t:0 };
 try { Object.assign(st, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch(e){}
 let ct; const keep = () => { st.t = Date.now(); const j = JSON.stringify(st); try { localStorage.setItem(KEY, j); } catch(e){} clearTimeout(ct); ct = setTimeout(() => { try { if (inTg && has('6.9') && j.length < 4000) tg.CloudStorage.setItem(KEY, j); } catch(e){} }, 700); };
-const cloud0 = () => new Promise(ok => { if (!(inTg && has('6.9'))) return ok(); const z = setTimeout(ok, 1200); try { tg.CloudStorage.getItem(KEY, (e,v) => { clearTimeout(z); try { const o = JSON.parse(v||'null'); if (o && o.t > st.t) Object.assign(st, o); } catch(x){} ok(); }); } catch(e){ ok(); } });
+let cc = null; // адрес закрытого раздела храним только в CloudStorage: localStorage общий для всех ботов, открывающих эту страницу
+const cloud0 = () => new Promise(ok => { if (!(inTg && has('6.9'))) return ok(); const z = setTimeout(ok, 1200); try { tg.CloudStorage.getItems([KEY,'closed'], (e,v) => { clearTimeout(z); v = v||{}; cc = v.closed||null; try { const o = JSON.parse(v[KEY]||'null'); if (o && o.t > st.t) Object.assign(st, o); } catch(x){} ok(); }); } catch(e){ ok(); } });
 const START = 30, PER = 25;
 const bal = () => START + st.refs*PER + st.top - st.spent;
 
@@ -19,16 +20,18 @@ const bal = () => START + st.refs*PER + st.top - st.spent;
 const li = c => Math.max(0, LANGS.findIndex(l => l[0]==c));
 const tr = (v,c) => v==null ? '' : typeof v=='string' ? v : Array.isArray(v) ? v[li(c)] : v[c] || v.ru || Object.values(v)[0];
 const _ = k => tr(TX[k], st.ui), T = v => tr(v, st.rl);
-const chName = i => st.ui=='ja' ? `第${i+1}話` : st.ui=='uz' ? `${i+1}-bob` : `${_('ch')} ${i+1}`;
+// no: свой номер главы (2.1), если он не совпадает с местом в списке
+const chName = (i,t) => { const n = esc((t && t.ch[i] && t.ch[i].no) || i+1); return st.ui=='ja' ? `第${n}話` : st.ui=='uz' ? `${n}-bob` : `${_('ch')} ${n}`; };
+const chFull = (i,t) => chName(i,t) + (T(t.ch[i].n) ? '. '+esc(T(t.ch[i].n)) : '');
 const STAR = '<svg class="sta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.4 7 .9-5.1 4.8 1.3 7L12 17.5l-6.2 3.4 1.3-7L2 9.1l7-.9Z" fill="#FFB800" stroke="#E08A00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const pic = (n,c='',x='') => `<img class="${c}" src="img/${n}.webp" alt="" ${x}>`, mm = () => pic('avatar','mm');
 const cov = t => t.cover ? `<img src="${esc(t.cover)}" alt="" loading="lazy">` : pic(t.id,'','loading="lazy"');
 const thumb = (t,c) => c.f ? pic(c.f[0][0],'','loading="lazy"') : `<img src="${esc([].concat((T(c.pages)||[])[0]||'')[0])}" alt="" loading="lazy">`;
-const by = id => LIB.find(t => t.id==id), key = (t,i) => t.id+'.'+i;
+const by = id => LIB.find(t => t.id==id), key = (t,i) => t.id+'.'+(t.ch[i].k ?? i); // k: постоянный ключ, чтобы прогресс не съезжал от новой главы в середине
 const open = (t,i) => !t.ch[i].p || st.own[key(t,i)];
 const pct = t => t.ch.reduce((a,c,i) => a + (st.done[key(t,i)] ? 1 : (st.pos[key(t,i)]||0)), 0) / t.ch.length;
-const nextCh = t => { if (st.last && st.last[0]==t.id && !st.done[key(t,st.last[1])]) return st.last[1]; const i = t.ch.findIndex((c,i) => !st.done[key(t,i)]); return i<0 ? 0 : i; };
+const nextCh = t => { const j = st.last && st.last[0]==t.id ? (st.last[2]==null ? st.last[1] : t.ch.findIndex(c => c.k==st.last[2])) : -1; if (t.ch[j] && !st.done[key(t,j)]) return j; const i = t.ch.findIndex((c,i) => !st.done[key(t,i)]); return i<0 ? 0 : i; };
 const genres = t => t.g.map(g => GEN[g] ? _g(g) : g).join(', '), _g = g => tr(GEN[g], st.ui);
 
 /* ---------- theme, toast, sheets ---------- */
@@ -60,9 +63,9 @@ const inviteCard = () => `<button class="inv press" data-a="invite">${mm()}<span
 
 const V = {
   home() {
-    const l = st.last && by(st.last[0]), day = Math.floor(Date.now()/864e5), t = l && pct(l)<1 ? l : LIB.find((x,i) => i==day%LIB.length && pct(x)<1) || LIB.find(x => pct(x)<1) || LIB[day%LIB.length], i = nextCh(t), on = l===t && pct(t)>0;
-    return `<section class="v">${topbar()}<div class="hero" style="--hc:${t.ink||'#0E0F12'}">${cov(t).replace('loading="lazy"','')}<div class="hb"><div class="gn">${esc(genres(t))}</div><h1>${esc(T(t.tl))}</h1>${on?`<p>${chName(i)}. ${esc(T(t.ch[i].n))}</p><div class="bar"><i style="width:${Math.max(4,pct(t)*100)}%"></i></div>`:`<p>${esc(T(t.ds))}</p>`}<div style="display:flex;gap:8px"><button class="btn press" data-a="read" data-v="${t.id}" data-i="${i}">${ic('book-open')}${on?_('cont'):_('read')}</button><button class="ib press" style="width:52px;height:52px;background:#ffffff26" data-a="title" data-v="${t.id}" aria-label="${_('chs')}">${ic('list')}</button></div></div></div>
-    <h2>${_('fresh')}</h2><div>${LIB.map(item).join('')}</div>${inviteCard()}</section>`;
+    const l = st.last && by(st.last[0]), day = Math.floor(Date.now()/864e5), P = LIB.filter(x => !x.closed), C = LIB.filter(x => x.closed), t = l && pct(l)<1 ? l : P.find((x,i) => i==day%P.length && pct(x)<1) || P.find(x => pct(x)<1) || P[day%P.length], i = nextCh(t), on = l===t && pct(t)>0;
+    return `<section class="v">${topbar()}<div class="hero" style="--hc:${t.ink||'#0E0F12'}">${cov(t).replace('loading="lazy"','')}<div class="hb"><div class="gn">${esc(genres(t))}</div><h1>${esc(T(t.tl))}</h1>${on?`<p>${chFull(i,t)}</p><div class="bar"><i style="width:${Math.max(4,pct(t)*100)}%"></i></div>`:`<p>${esc(T(t.ds))}</p>`}<div style="display:flex;gap:8px"><button class="btn press" data-a="read" data-v="${t.id}" data-i="${i}">${ic('book-open')}${on?_('cont'):_('read')}</button><button class="ib press" style="width:52px;height:52px;background:#ffffff26" data-a="title" data-v="${t.id}" aria-label="${_('chs')}">${ic('list')}</button></div></div></div>
+    ${C.length?`<h2>${_('closed')}</h2><div>${C.map(item).join('')}</div>`:''}<h2>${_('fresh')}</h2><div>${P.map(item).join('')}</div>${inviteCard()}</section>`;
   },
   search() {
     const gs = [...new Set(LIB.flatMap(t => t.g))];
@@ -83,19 +86,19 @@ const V = {
     const t = by(id), i = nextCh(t), p = pct(t), c = t.ch[i], sv = st.save.includes(id);
     return `<section class="v" style="padding-bottom:calc(var(--sb) + 108px)"><div class="th">${cov(t)}</div><div class="tb"><h1>${esc(T(t.tl))}</h1><div class="meta">${esc(genres(t))}</div><p class="ds">${esc(T(t.ds))}</p>
     <div class="lab">${_('inLang')}</div><div class="seg">${LANGS.map(l => `<button data-a="rl" data-v="${l[0]}" class="${l[0]==st.rl?'on':''}">${l[1]}</button>`).join('')}</div>
-    <h2>${_('chs')}</h2>${t.ch.map((c,i) => { const o = open(t,i), d = st.done[key(t,i)]; return `<button class="chp press ${o?'':'lk'}" data-a="read" data-v="${id}" data-i="${i}"><span class="no">${thumb(t,c)}${o?'':ic('lock')}</span><span><b>${esc(T(c.n))}</b><span class="m">${chName(i)}</span></span>${d?`<span class="pr fr">${ic('check')}</span>`:o?`<span class="pr fr">${c.p?_('opened'):_('free')}</span>`:`<span class="pr">${c.p}${STAR}</span>`}</button>`; }).join('')}</div></section>
-    <div class="fl">${inTg?'<span style="flex:1"></span>':`<button class="ib press" data-a="back" aria-label="${_('back')}">${ic('chevron-left')}</button><span style="flex:1"></span>`}<button class="ib press ${sv?'on':''}" data-a="save" data-v="${id}" aria-label="${_('shelf')}" aria-pressed="${sv}">${ic('bookmark')}</button><button class="ib press" data-a="share" data-v="${id}" aria-label="${_('share')}">${ic('share-2')}</button></div>
-    <div class="sticky"><button class="btn press" data-a="read" data-v="${id}" data-i="${i}">${p>=1?_('again'):`${p?_('cont'):_('read')}. ${chName(i)}`}${open(t,i)?'':` <span>${c.p}${STAR}</span>`}</button></div>`;
+    <h2>${_('chs')}</h2>${t.ch.map((c,i) => { const o = open(t,i), d = st.done[key(t,i)]; return `<button class="chp press ${o?'':'lk'}" data-a="read" data-v="${id}" data-i="${i}"><span class="no">${thumb(t,c)}${o?'':ic('lock')}</span><span><b>${esc(T(c.n))||chName(i,t)}</b>${T(c.n)?`<span class="m">${chName(i,t)}</span>`:''}</span>${d?`<span class="pr fr">${ic('check')}</span>`:o?`<span class="pr fr">${c.p?_('opened'):_('free')}</span>`:`<span class="pr">${c.p}${STAR}</span>`}</button>`; }).join('')}</div></section>
+    <div class="fl">${inTg?'<span style="flex:1"></span>':`<button class="ib press" data-a="back" aria-label="${_('back')}">${ic('chevron-left')}</button><span style="flex:1"></span>`}<button class="ib press ${sv?'on':''}" data-a="save" data-v="${id}" aria-label="${_('shelf')}" aria-pressed="${sv}">${ic('bookmark')}</button>${t.closed?'':`<button class="ib press" data-a="share" data-v="${id}" aria-label="${_('share')}">${ic('share-2')}</button>`}</div>
+    <div class="sticky"><button class="btn press" data-a="read" data-v="${id}" data-i="${i}">${p>=1?_('again'):`${p?_('cont'):_('read')}. ${chName(i,t)}`}${open(t,i)?'':` <span>${c.p}${STAR}</span>`}</button></div>`;
   },
   read(id,i) {
     const t = by(id), c = t.ch[i], B = [['#FFFFFF','#17211B'],['#F0E4CB','#2B2114'],['#000000','#F2F2F4']][st.bg];
     const ps = c.f ? c.f.map(panel) : (T(c.pages)||[]).map(x => { const [u,w,h] = [].concat(x); return `<div class="pn"><img src="${esc(u)}" alt="" loading="lazy"${w&&h?` width="${+w}" height="${+h}"`:''}></div>`; });
     const nx = t.ch[i+1], ot = LIB[(LIB.indexOf(t)+1)%LIB.length];
-    const end = `<div class="end">${nx?`<h2>${chName(i+1)}. ${esc(T(nx.n))}</h2><button class="btn press" data-a="read" data-v="${id}" data-i="${i+1}">${_('next')}${open(t,i+1)?'':` <span>${nx.p}${STAR}</span>`}</button>`:`<h2>${_('fin')}</h2><button class="btn press" data-a="swap" data-v="${ot.id}">${_('more')}: ${esc(T(ot.tl))}</button>`}<button class="btn g press" data-a="share" data-v="${id}">${ic('share-2')}${_('share')}</button><button class="btn g press" data-a="back">${_('toT')}</button></div>`;
+    const end = `<div class="end">${nx?`<h2>${chFull(i+1,t)}</h2><button class="btn press" data-a="read" data-v="${id}" data-i="${i+1}">${_('next')}${open(t,i+1)?'':` <span>${nx.p}${STAR}</span>`}</button>`:`<h2>${_('fin')}</h2><button class="btn press" data-a="swap" data-v="${ot.id}">${_('more')}: ${esc(T(ot.tl))}</button>`}${t.closed?'':`<button class="btn g press" data-a="share" data-v="${id}">${ic('share-2')}${_('share')}</button>`}<button class="btn g press" data-a="back">${_('toT')}</button></div>`;
     const pg = st.mode=='pages', w = h => pg ? `<div class="pw">${h}</div>` : h;
     return `<div class="rd" style="--rb:${B[0]};--ri:${B[1]};--ts:${st.ts}"><div class="rs ${pg?'pg':''}" tabindex="0">${ps.map(w).join('')}${w(end)}</div><div class="dim" style="opacity:${(100-st.bri)/100}"></div><div class="pl"></div>
-    <div class="rt"><button class="ib press" data-a="back" aria-label="${_('back')}">${ic('chevron-left')}</button><div class="n"><b>${esc(T(t.tl))}</b><small>${chName(i)}. ${esc(T(c.n))}</small></div><button class="chip press" data-a="langs" aria-label="${_('inLang')}">${ic('languages')}${st.rl.toUpperCase()}</button><button class="ib press" data-a="set" aria-label="${_('set')}">${ic('settings-2')}</button></div>
-    <div class="rf"><button class="ib press" data-a="read" data-v="${id}" data-i="${i-1}" ${i?'':'disabled'} aria-label="${chName(i-1)}">${ic('chevron-left')}</button><input id="sk" type="range" min="0" max="1000" value="0" aria-label="${_('prog')}">${pg?'':`<button class="ib press" data-a="auto" aria-label="${_('spd')}">${ic('play')}</button>`}<button class="ib press" data-a="read" data-v="${id}" data-i="${i+1}" ${nx?'':'disabled'} aria-label="${_('next')}">${ic('chevron-right')}</button></div></div>`;
+    <div class="rt"><button class="ib press" data-a="back" aria-label="${_('back')}">${ic('chevron-left')}</button><div class="n"><b>${esc(T(t.tl))}</b><small>${chFull(i,t)}</small></div><button class="chip press" data-a="langs" aria-label="${_('inLang')}">${ic('languages')}${st.rl.toUpperCase()}</button><button class="ib press" data-a="set" aria-label="${_('set')}">${ic('settings-2')}</button></div>
+    <div class="rf"><button class="ib press" data-a="read" data-v="${id}" data-i="${i-1}" ${i?'':'disabled'} aria-label="${chName(i-1,t)}">${ic('chevron-left')}</button><input id="sk" type="range" min="0" max="1000" value="0" aria-label="${_('prog')}">${pg?'':`<button class="ib press" data-a="auto" aria-label="${_('spd')}">${ic('play')}</button>`}<button class="ib press" data-a="read" data-v="${id}" data-i="${i+1}" ${nx?'':'disabled'} aria-label="${_('next')}">${ic('chevron-right')}</button></div></div>`;
   },
 };
 const bub = ([k,p,t]) => `<div class="bb b${k} ${p}" lang="${st.rl}">${esc(T(t))}</div>`;
@@ -107,14 +110,14 @@ let raf = 0, auto = 0, lock = null;
 const rs = () => $('.rs'), frac = () => { const e = rs(); if (!e) return 0; if (st.mode=='pages') return e.scrollLeft/Math.max(1, e.scrollWidth-e.clientWidth); const n = $('.end',e).offsetHeight; return Math.min(1, e.scrollTop/Math.max(1, e.scrollHeight-e.clientHeight-n*.55)); };
 const seek = f => { const e = rs(); if (st.mode=='pages') { const n = e.scrollWidth-e.clientWidth, k = e.children.length-1; e.scrollLeft = Math.round(f*k)/k*n; } else e.scrollTop = f*(e.scrollHeight-e.clientHeight-$('.end',e).offsetHeight*.55); };
 function enter(id,i) {
-  const t = by(id), k = key(t,i); st.last = [id,i]; keep(); const p = st.done[k] ? 0 : st.pos[k]||0; if (p) seek(p); prog();
+  const t = by(id), k = key(t,i); st.last = t.ch[i].k==null ? [id,i] : [id,i,t.ch[i].k]; keep(); const p = st.done[k] ? 0 : st.pos[k]||0; if (p) seek(p); prog();
   try { if (has('7.7')) tg.disableVerticalSwipes(); } catch(e){} try { navigator.wakeLock && navigator.wakeLock.request('screen').then(l => lock = l).catch(()=>{}); } catch(e){}
   const e = rs(); let y0 = 0; e.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(prog); const y = e.scrollTop; if (st.mode!='pages') { if (y-y0>30) { $('.rd').classList.add('h'); y0 = y; } else if (y<y0) y0 = y; } }, {passive:true});
   e.addEventListener('pointerdown', () => stopAuto(1), {passive:true});
   e.addEventListener('click', ev => { if (ev.target.closest('button')) return; const x = ev.clientX/innerWidth; if (st.mode=='pages' && (x<.28||x>.72)) { e.scrollBy({left:(x<.5?-1:1)*e.clientWidth, behavior:'smooth'}); return $('.rd').classList.add('h'); } if (justStopped) { justStopped = 0; return; } $('.rd').classList.toggle('h'); });
   if (!st.hint) { st.hint = 1; toast(_('hint')); }
 }
-function prog() { if (cur()[0]!='read') return; const f = Math.max(0,Math.min(1,frac())), [,id,i] = cur(), k = id+'.'+i; $('.pl').style.transform = `scaleX(${f})`; const s = $('#sk'); if (document.activeElement!=s || !s.matches(':active')) { s.value = f*1000; } s.style.setProperty('--p', s.value/10+'%'); if (f>.97) { if (!st.done[k]) { st.done[k] = 1; buzz('ok'); } } else st.pos[k] = +f.toFixed(3); lazy(); }
+function prog() { if (cur()[0]!='read') return; const f = Math.max(0,Math.min(1,frac())), [,id,i] = cur(), k = key(by(id),i); $('.pl').style.transform = `scaleX(${f})`; const s = $('#sk'); if (document.activeElement!=s || !s.matches(':active')) { s.value = f*1000; } s.style.setProperty('--p', s.value/10+'%'); if (f>.97) { if (!st.done[k]) { st.done[k] = 1; buzz('ok'); } } else st.pos[k] = +f.toFixed(3); lazy(); }
 let lz; const lazy = () => { clearTimeout(lz); lz = setTimeout(keep, 400); };
 const leave = () => { stopAuto(); keep(); try { if (has('7.7')) tg.enableVerticalSwipes(); lock && lock.release(); lock = null; } catch(e){} };
 let justStopped = 0;
@@ -127,9 +130,9 @@ function setSheet() { const seg = (a,o,v) => `<div class="seg">${o.map(([k,n]) =
 const langSheet = () => sheet(`<h2>${_('inLang')}</h2><p class="nt">${_('pick2')}</p>${LANGS.map(l => `<button class="opt" data-a="rl" data-v="${l[0]}"><b style="font-weight:600">${l[1]}</b><span class="r" style="color:var(--ok)">${l[0]==st.rl?ic('check'):''}</span></button>`).join('')}`);
 let want = null;
 function paySheet(id,i) { want = [id,i]; const t = by(id), c = t.ch[i], need = c.p-bal(); buzz();
-  sheet(`<div class="pay"><div class="big">${STAR}</div><h2>${_('pay1')}</h2><p class="sub">${esc(T(t.tl))}<br>${chName(i)}. ${esc(T(c.n))}<br>${_('bal')}: ${bal()} ${STAR}</p>${need>0 ? `<p style="font-weight:600;color:var(--hot)">${_('lack')} ${need} ${STAR}</p><button class="btn press" data-a="invite">${ic('gift')}${_('inv25')}</button><button class="btn g press" data-a="topup">${_('topup')}</button>` : `<button class="btn press" data-a="buy"><span>${_('payBtn')} ${c.p} ${STAR}</span></button><button class="btn g press" data-a="shut">${_('close')}</button>`}<p class="nt">${_('demo')}</p></div>`); }
+  sheet(`<div class="pay"><div class="big">${STAR}</div><h2>${_('pay1')}</h2><p class="sub">${esc(T(t.tl))}<br>${chFull(i,t)}<br>${_('bal')}: ${bal()} ${STAR}</p>${need>0 ? `<p style="font-weight:600;color:var(--hot)">${_('lack')} ${need} ${STAR}</p><button class="btn press" data-a="invite">${ic('gift')}${_('inv25')}</button><button class="btn g press" data-a="topup">${_('topup')}</button>` : `<button class="btn press" data-a="buy"><span>${_('payBtn')} ${c.p} ${STAR}</span></button><button class="btn g press" data-a="shut">${_('close')}</button>`}<p class="nt">${_('demo')}</p></div>`); }
 function buy(b) { if (!want || b.disabled) return; const [id,i] = want, c = by(id).ch[i]; if (bal()<c.p) return; b.disabled = true; b.innerHTML = '<span class="spin"></span>';
-  setTimeout(() => { st.own[id+'.'+i] = 1; st.spent += c.p; keep(); buzz('ok'); if (!sheetOn()) return draw(1); const g = $('.pay .big'); g.classList.add('pop');
+  setTimeout(() => { st.own[key(by(id),i)] = 1; st.spent += c.p; keep(); buzz('ok'); if (!sheetOn()) return draw(1); const g = $('.pay .big'); g.classList.add('pop');
     for (let n=0;n<12;n++) { const s = document.createElement('div'); s.className = 'fly'; s.innerHTML = STAR; g.append(s); const a = n/12*6.283, r = 80+n%3*26; s.animate([{transform:'scale(.6)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(1) rotate(${n*40}deg)`,opacity:0}],{duration:650+n%4*90,easing:'cubic-bezier(.23,1,.32,1)',fill:'forwards'}); }
     $('.pay h2').textContent = _('paid'); b.innerHTML = ic('lock-open'); want = null; setTimeout(() => { shut(); goRead(id,i); }, 850); }, 700); }
 const topSheet = () => sheet(`<h2>${_('topT')}</h2><p class="nt">${_('bal')}: ${bal()} ${STAR}<br>${_('demo')}</p><div style="margin:10px 0 14px">${[25,50,100].map(n => `<button class="opt" data-a="add" data-v="${n}">${STAR}<b style="font-weight:650">+${n}</b><span class="r">${ic('chevron-right')}</span></button>`).join('')}</div><button class="btn press" data-a="invite">${ic('gift')}${_('inv25')}</button>`);
@@ -163,10 +166,19 @@ function onboard(re) { let o = $('.ob'); if (!o) { o = document.createElement('d
   o.innerHTML = `${pic('welcome','wl')}<div class="stage"></div><h1>${_('hello')}</h1><p>${_('pick2')}</p><div class="lg">${LANGS.map(l => `<button class="press ${l[0]==st.rl?'on':''}" data-a="ob" data-v="${l[0]}" lang="${l[0]}">${l[1]}</button>`).join('')}</div><button class="btn press" data-a="start">${_('go')}</button>`; }
 function deep() { const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || '', m = /^t_([a-z0-9-]+)/.exec(sp), id = Q.get('t') || (m && m[1]); if (id && by(id)) go('title', id); }
 
+// Закрытый раздел: адрес сервера (?c=) бот даёт только тем, у кого есть доступ, а сервер ещё раз проверяет подпись Telegram.
+async function closed() {
+  const c = Q.get('c') || cc; if (!inTg || !/^https:\/\//.test(c||'')) return;
+  const a = new AbortController(), z = setTimeout(() => a.abort(), 3000);
+  try { const r = await fetch(c+'/library', {method:'POST', body:tg.initData, signal:a.signal}); const n = r.status==403 ? null : c; if (n!=cc && has('6.9')) n ? tg.CloudStorage.setItem('closed', n) : tg.CloudStorage.removeItem('closed');
+    if (r.ok) LIB.push(...(await r.json()).filter(t => t.id && t.ch && t.ch.length && !by(t.id)).map(t => ({...t, closed:1}))); } catch(e){} clearTimeout(z);
+}
+
 (async () => {
   try { if (tg) { tg.ready(); tg.expand(); if (has('6.1')) tg.BackButton.onClick(back); tg.onEvent('themeChanged', theme); } } catch(e){}
   await cloud0();
   try { const x = await fetch('library.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []); if (Array.isArray(x)) LIB.unshift(...x.filter(t => t.id && t.ch && !by(t.id))); } catch(e){}
+  await closed();
   st.refs = Math.max(st.refs, Math.min(9999, parseInt(Q.get('r'))||0)); theme();
   const first = !st.rl, g = [Q.get('l'), user.language_code, navigator.language].map(x => (x||'').slice(0,2)).find(x => LANGS.some(l => l[0]==x)) || 'ru';
   const bl = Q.get('l'); // язык, выбранный в чате бота: применяем, только когда он там сменился

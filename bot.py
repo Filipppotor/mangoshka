@@ -12,6 +12,8 @@ TOKEN, APP = os.environ.get('BOT_TOKEN', ''), os.environ.get('APP_URL', '').spli
 API = os.environ.get('TG_API', 'https://api.telegram.org')
 if not TOKEN or not APP.startswith('https://'): sys.exit('Заполни .env: BOT_TOKEN и APP_URL (адрес на https://)')
 DB = ROOT / 'users.json'
+CLOSED = os.environ.get('CLOSED_URL', '')  # закрытый раздел: адрес получают только CLOSED_USERS (id и username через запятую)
+CLOSED_USERS = {n.strip().lstrip('@').lower() for n in os.environ.get('CLOSED_USERS', '').split(',')} - {''}
 L = ('ru', 'uz', 'en', 'ja'); NAMES = {'ru': 'Русский', 'uz': 'Özbekça', 'en': 'English', 'ja': '日本語'}
 TITLES = {'glass': ('Стеклянный клинок', 'Şişa tiğ', 'The Glass Blade', '硝子の刃'), 'duke': ('Контракт с зимним герцогом', 'Qiş gersogi bilan şartnoma', 'Contract with the Winter Duke', '冬の公爵との契約'), 'ash': ('Пепел тысячи мечей', 'Ming qiliç kuli', 'Ashes of a Thousand Swords', '千剣の灰')}
 HOUR, TZ = int(os.environ.get('REMIND_HOUR', 19)), datetime.timezone(datetime.timedelta(hours=5))  # напоминание в 19:00 по Ташкенту
@@ -80,6 +82,7 @@ esc = lambda s: s.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;'
 def app(uid, title=None):
     u = db['users'][uid]; q = {'b': ME, 'r': u['refs'], 'l': u['lang']}
     if title: q['t'] = title
+    if CLOSED and {uid, u.get('un')} & CLOSED_USERS: q['c'] = CLOSED
     return {'url': APP + '?' + urllib.parse.urlencode(q)}
 def t(uid, k, **f): return T[k][L.index(db['users'][uid]['lang'])].format(**f)
 def main_kb(uid, title=None):
@@ -137,7 +140,7 @@ def on_message(m):
     f, uid, text = m['from'], str(m['from']['id']), m.get('text', ''); new = uid not in db['users']
     if new:
         lc = (f.get('language_code') or 'ru')[:2]; db['users'][uid] = {'lang': lc if lc in L else 'ru', 'refs': 0, 'since': int(time.time())}
-    db['users'][uid]['name'] = f.get('first_name', '')[:40]; db['users'][uid].pop('gone', None); save()
+    db['users'][uid]['un'] = (f.get('username') or '').lower(); db['users'][uid]['name'] = f.get('first_name', '')[:40]; db['users'][uid].pop('gone', None); save()
     cmd, _, arg = text.partition(' '); cmd = cmd.split('@')[0]; title = None
     if cmd == '/start':
         x = re.fullmatch(r'r(\d+)|t_([a-z0-9-]+?)_(\d+)', arg.strip()); ref = x and (x[1] or x[3]); title = x[2] if x and x[2] in TITLES else None
