@@ -95,5 +95,4 @@ input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:var(
 @media (hover:hover) and (pointer:fine){.li:hover h3,.chp:hover b{text-decoration:underline;text-decoration-color:var(--acc);text-underline-offset:4px;text-decoration-thickness:3px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 .btn:not(.g) .sta path{fill:#fff;stroke:#160B02;stroke-width:2}.btn span{display:inline-flex;align-items:center;gap:5px}
-.bb:lang(ja){word-break:auto-phrase;line-break:strict}
 .pn>img{width:100%;height:auto;display:block;background:#101114}.rs.pg .pn>img{max-height:calc(100vh - 24px);object-fit:contain;background:none}

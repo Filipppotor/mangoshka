@@ -21,7 +21,7 @@ const li = c => Math.max(0, LANGS.findIndex(l => l[0]==c));
 const tr = (v,c) => v==null ? '' : typeof v=='string' ? v : Array.isArray(v) ? v[li(c)] : v[c] || v.ru || Object.values(v)[0];
 const _ = k => tr(TX[k], st.ui), T = v => tr(v, st.rl);
 // no: свой номер главы (2.1), если он не совпадает с местом в списке
-const chName = (i,t) => { const n = esc((t && t.ch[i] && t.ch[i].no) || i+1); return st.ui=='ja' ? `第${n}話` : st.ui=='uz' ? `${n}-bob` : `${_('ch')} ${n}`; };
+const chName = (i,t) => { const n = esc((t && t.ch[i] && t.ch[i].no) || i+1); return st.ui=='uz' ? `${n}-bob` : `${_('ch')} ${n}`; };
 const chFull = (i,t) => chName(i,t) + (T(t.ch[i].n) ? '. '+esc(T(t.ch[i].n)) : '');
 const STAR = '<svg class="sta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3 6.4 7 .9-5.1 4.8 1.3 7L12 17.5l-6.2 3.4 1.3-7L2 9.1l7-.9Z" fill="#FFB800" stroke="#E08A00" stroke-width="1.2" stroke-linejoin="round"/></svg>';
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
@@ -177,6 +177,7 @@ async function closed() {
 (async () => {
   try { if (tg) { tg.ready(); tg.expand(); if (has('6.1')) tg.BackButton.onClick(back); tg.onEvent('themeChanged', theme); } } catch(e){}
   await cloud0();
+  for (const k of ['ui','rl','bl']) if (st[k] && !LANGS.some(l => l[0]==st[k])) st[k] = 'en'; // язык убран (японский): английский
   try { const x = await fetch('library.json', {cache:'no-cache'}).then(r => r.ok ? r.json() : []); if (Array.isArray(x)) LIB.unshift(...x.filter(t => t.id && t.ch && !by(t.id))); } catch(e){}
   await closed();
   st.refs = Math.max(st.refs, Math.min(9999, parseInt(Q.get('r'))||0)); theme();
